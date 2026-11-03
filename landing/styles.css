@@ -674,18 +674,11 @@ button {
   gap: 10px;
   font-family: var(--font-serif);
   font-size: 0.98rem;
-  font-style: italic;
   color: var(--color-text-primary);
-  padding: 10px 14px;
+  padding: 12px 16px;
   background-color: rgba(201, 100, 66, 0.06);
   border-radius: var(--radius-md);
   border: 1px dashed rgba(201, 100, 66, 0.25);
-}
-
-.verse-blessing-emoji {
-  font-style: normal;
-  font-size: 1.15rem;
-  line-height: 1;
 }
 
 /* Full Text Accordion */

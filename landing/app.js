@@ -94,7 +94,6 @@
     const explBox = document.getElementById('sim-explanation-box');
     const blessingBox = document.getElementById('sim-blessing-box');
     const blessingText = document.getElementById('sim-blessing-text');
-    const blessingEmoji = document.getElementById('sim-blessing-emoji');
     const fullTextToggle = document.getElementById('sim-full-text-btn-text');
     const fullTextContent = document.getElementById('sim-full-text-content');
 
@@ -135,15 +134,7 @@
       ? rawBlessing.replace(/\{weekday\}/g, weekdayStr)
       : (isZh ? `願你${weekdayStr}輕安。` : `May your ${weekdayStr} be light.`);
 
-    // Extract closing emoji if present
-    const emojiMatch = renderedBlessing.match(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]$/u);
-    if (emojiMatch) {
-      blessingEmoji.textContent = emojiMatch[0];
-      blessingText.textContent = renderedBlessing.slice(0, -emojiMatch[0].length).trim();
-    } else {
-      blessingEmoji.textContent = '🪷';
-      blessingText.textContent = renderedBlessing;
-    }
+    blessingText.textContent = renderedBlessing;
 
     // Full Text
     fullTextToggle.textContent = isZh ? '完整經文與對照' : 'Full Classical Text';
@@ -200,7 +191,7 @@
       nav_philosophy: 'Philosophy',
       nav_install: 'Install & FAQ',
       download_btn: 'Download v1.3.3',
-      eyebrow_text: '🌸 A Contemplative macOS Companion · Open Source & 100% Offline',
+      eyebrow_text: 'A Contemplative macOS Companion · Open Source & 100% Offline',
       hero_title: 'Quiet wisdom for your morning desk.',
       hero_sub: 'One passage each day from the Diamond Sutra, the Heart Sutra, or both, floating quietly in your menu bar. A fixed daily pick, classical Chinese text, plain-language reflections, and zero digital noise.',
       hero_cta_download: 'Download for macOS (Free)',
@@ -303,7 +294,7 @@
       nav_philosophy: '設計理念',
       nav_install: '安裝與常見問題',
       download_btn: '下載 v1.3.3',
-      eyebrow_text: '🌸 macOS 原生選單列小工具 · 開源 · 100% 離線無追蹤',
+      eyebrow_text: 'macOS 原生選單列小工具 · 開源 · 100% 離線無追蹤',
       hero_title: '在忙碌的工作桌面，\n留一段清淨晨光。',
       hero_sub: '每天早上在選單列打開一則金剛經或心經，也可以在設定裡只選其中一部。不靠演算法，純粹依照日期輪播；收錄鳩摩羅什與玄奘大師經典譯本，並附上白話解讀與每日祝福。',
       hero_cta_download: '免費下載 macOS 版',

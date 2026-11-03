@@ -10,7 +10,6 @@ Each morning, click the menu bar lotus icon to receive a single verse with:
 - Modern English paraphrase and authentic classical Chinese line
 - Plain-language explanation and reflective commentary
 - Personalized daily blessing with weekday
-- Contemplative emoji matched to the verse theme
 
 The verse is **deterministically selected by date** across the unified pool of Diamond Sutra chapters and Heart Sutra contemplations — the same verse for the same calendar date, anywhere in the world. No algorithms, no recommendations, only mathematics. Access full classical translations and extensive commentary by tapping "Full Text."
 
@@ -20,7 +19,7 @@ Built with SwiftUI + AppKit, Swift Package Manager. Native macOS, zero web depen
 
 ### Core & Contemplation
 - 🕉️ **42 Sutra Verses** — curated from the Diamond Sutra (32 chapters) and Heart Sutra (10 contemplations) in a single unified pool
-- 📜 **Distilled Reading Card** — serene reading view focused exclusively on scripture, reflection, and blessing
+- 📜 **Distilled Reading Card** — reading view focused on scripture, reflection and blessing, set in a regular-weight serif
 - 🌐 **Bilingual**: English ↔ 繁體中文, instant 1-tap language switch in the header
 - 🎨 **Reading Ambience (Warm Paper Tint)** — optional soft parchment / Xuan paper (宣紙) background tint for quiet morning contemplation
 - 📅 **Deterministic daily pick** — the same verse for the same calendar date, anywhere, for a given app version; every verse appears exactly once per 42-day cycle
@@ -38,7 +37,7 @@ Built with SwiftUI + AppKit, Swift Package Manager. Native macOS, zero web depen
 - 📖 **Daily Sutra choice** — draw the daily verse from both sutras (default), Diamond only (32 verses) or Heart only (10 verses); switching can change today's verse
 - 📌 **Window Placement (Attached vs Draggable)** — switch between anchored directly beneath the menu bar status icon (centered with 2pt gap and screen edge margins) or freely draggable across screens with coordinate memory; includes smooth 0.2s ease-out snapping animation, resize anchoring (top edge pinned below menu bar), and an instant "Snap to Menu Bar" reset button
 - 📜 **Warm Paper Tint** — toggleable soothing cream / charcoal amber undertone
-- 🔤 **Font scaling**: 0.85× to 1.8× (persisted with percentage readout)
+- 🔤 **Text scale**: 0.85× to 1.8× with − / + controls (persisted, percentage readout)
 - 🔔 **Daily notifications** — opt-in reminder at user-selected time (race-free scheduling)
 - 📍 **Pin panel** — keep visible across app switches (toggleable)
 - 🚀 **Launch at Login** — auto-start via `SMAppService`
@@ -63,7 +62,7 @@ Built with SwiftUI + AppKit, Swift Package Manager. Native macOS, zero web depen
 - 🖇️ **Universal paste** — paste into notes, journaling apps, email, or messages
 
 ### Onboarding & Guidance
-- 🌸 **Gentle inline onboarding** — non-blocking first-run greeting with 1-tap dismissal
+- 🌸 **Gentle inline onboarding** — non-blocking "How it works" note on first run, dismissed with one tap
 - ⌨️ **Keyboard shortcuts cheatsheet** — accessible anytime from Settings
 
 ## Installation
