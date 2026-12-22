@@ -89,7 +89,7 @@ The cask removes the quarantine flag for you, so there is no Gatekeeper step.
 5. Lotus icon appears in menu bar. Click to open verse panel.
 6. Optional: Enable **Launch at Login** in Settings (gear icon)
 
-**Requires:** macOS 14 (Sonoma) or later
+**Requires:** macOS 14 (Sonoma) or later, on Apple Silicon
 
 ### From Source
 

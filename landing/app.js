@@ -197,7 +197,7 @@
       hero_cta_download: 'Download for macOS (Free)',
       hero_cta_simulator: 'Try Live Simulator ↓',
       hero_meta_os: 'macOS 14 Sonoma or later',
-      hero_meta_arch: 'Apple Silicon & Intel Universal',
+      hero_meta_arch: 'Apple Silicon only',
       hero_meta_size: '1.8 MB · Zero Telemetry',
 
       sim_label: 'Interactive macOS Card Simulator',
@@ -300,7 +300,7 @@
       hero_cta_download: '免費下載 macOS 版',
       hero_cta_simulator: '直接在線上試用 ↓',
       hero_meta_os: '支援 macOS 14 Sonoma 或更新版本',
-      hero_meta_arch: 'Apple Silicon 及 Intel 通用版本',
+      hero_meta_arch: '僅支援 Apple Silicon',
       hero_meta_size: '檔案僅 1.8 MB · 零追蹤碼',
 
       sim_label: 'macOS 選單列互動模擬器',

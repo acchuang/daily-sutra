@@ -44,5 +44,5 @@ jobs:
           else
             gh release create "$tag" build/DailySutra.zip \
               --title "$tag" \
-              --notes "Daily Sutra $tag. Unzip and move DailySutra.app to /Applications. macOS 14+."
+              --notes "Daily Sutra $tag. Unzip and move DailySutra.app to /Applications. macOS 14+, Apple Silicon only."
           fi
