@@ -38,7 +38,7 @@ Built with SwiftUI + AppKit, Swift Package Manager. Native macOS, zero web depen
 - 📌 **Window Placement (Attached vs Draggable)** — switch between anchored directly beneath the menu bar status icon (centered with 2pt gap and screen edge margins) or freely draggable across screens with coordinate memory; includes smooth 0.2s ease-out snapping animation, resize anchoring (top edge pinned below menu bar), and an instant "Snap to Menu Bar" reset button
 - 📜 **Warm Paper Tint** — toggleable soothing cream / charcoal amber undertone
 - 🔤 **Text scale**: 0.85× to 1.8× with − / + controls (persisted, percentage readout)
-- 🔔 **Daily notifications** — opt-in reminder at user-selected time (race-free scheduling)
+- 🔔 **Daily notifications** — opt-in reminder at a time you choose, with a warning in Settings if macOS is blocking it
 - 📍 **Pin panel** — keep visible across app switches (toggleable)
 - 🚀 **Launch at Login** — auto-start via `SMAppService`
 - 🌓 **Light/dark mode** — System, Light or Dark — your choice in settings
@@ -56,6 +56,7 @@ Built with SwiftUI + AppKit, Swift Package Manager. Native macOS, zero web depen
 | Header Dock Icon | Toggle between attached to menu bar and freely draggable mode |
 | Right-click Icon | Menu bar context menu (Show Verse, Copy Verse, Attach / Snap to Menu Bar, Quit) |
 | VoiceOver | Fully discrete button navigation with localized labels |
+| Reduce Motion | Follows the macOS setting |
 
 ### Copy & Share
 - 📋 **Formatted copy** (Cmd+C) — verse + title + explanation + blessing + weekday
@@ -82,11 +83,11 @@ The cask removes the quarantine flag for you, so there is no Gatekeeper step.
 1. Download latest `DailySutra.zip` from [Releases](https://github.com/acchuang/daily-sutra/releases)
 2. Unzip → you get `DailySutra.app`
 3. Drag to `/Applications`
-4. **First launch** — app is unsigned, so Gatekeeper may block it:
-   - Right-click `DailySutra.app` → **Open** → confirm in dialog; or
+4. **First launch** — the app is self-signed, not notarized, so Gatekeeper may block it:
+   - Try to open it once, then choose **Open Anyway** in System Settings → Privacy & Security; or
    - `xattr -dr com.apple.quarantine /Applications/DailySutra.app` from Terminal
 5. Lotus icon appears in menu bar. Click to open verse panel.
-6. Optional: Enable **Launch at Login** in settings ⋮ menu
+6. Optional: Enable **Launch at Login** in Settings (gear icon)
 
 **Requires:** macOS 14 (Sonoma) or later
 
@@ -99,7 +100,7 @@ cd daily-sutra
 open build/DailySutra.app
 ```
 
-Same Gatekeeper step applies. Code is pure Swift, no Xcode required.
+Code is pure Swift, no Xcode required.
 
 ## Development
 
@@ -188,4 +189,4 @@ For major changes, open an issue first.
 
 ---
 
-**Daily Sutra v1.3.3** | Made with 🙏 for contemplation and practice
+**Daily Sutra v1.4.0** | Made with 🙏 for contemplation and practice
