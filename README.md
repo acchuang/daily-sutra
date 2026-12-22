@@ -51,6 +51,7 @@ Built with SwiftUI + AppKit, Swift Package Manager. Native macOS, zero web depen
 | Cmd+C | Copy formatted verse (with checkmark confirmation) |
 | Cmd+, | Open Settings & Preferences sheet |
 | Esc | Close panel (or the shortcuts overlay, if showing) |
+| Ctrl+Option+S | Open or close the panel from any app (off by default, turn on in Settings) |
 | 1-tap Pill | Switch between English (EN) and Traditional Chinese (中) |
 | Header Dock Icon | Toggle between attached to menu bar and freely draggable mode |
 | Right-click Icon | Menu bar context menu (Show Verse, Copy Verse, Attach / Snap to Menu Bar, Quit) |
@@ -59,6 +60,7 @@ Built with SwiftUI + AppKit, Swift Package Manager. Native macOS, zero web depen
 ### Copy & Share
 - 📋 **Formatted copy** (Cmd+C) — verse + title + explanation + blessing + weekday
 - ✅ **Instant visual feedback** — button confirms with an animated checkmark upon copy
+- 🖼️ **Share as image** — send the verse as a picture through the macOS share menu
 - 🖇️ **Universal paste** — paste into notes, journaling apps, email, or messages
 
 ### Onboarding & Guidance
@@ -124,7 +126,12 @@ App releases are separate: pushing a `v*` tag runs the Release build workflow.
 ```
 Sources/
 ├── DailySutra/
-│   ├── SutraApp.swift              # AppDelegate, VerseViewModel, SutraView, UI
+│   ├── SutraApp.swift              # App entry point, language and appearance types
+│   ├── AppDelegate.swift           # Menu bar item, panel, keyboard handling
+│   ├── VerseViewModel.swift        # State and saved settings
+│   ├── SutraView.swift             # UI
+│   ├── ShareCard.swift             # Verse as a shareable image
+│   ├── GlobalHotKey.swift          # Optional system-wide shortcut
 │   ├── DailyNotifier.swift         # Notifications via UserNotificationCenter
 │   └── Resources/
 │       ├── verses.json             # 42 verses (32 Diamond + 10 Heart)
@@ -136,12 +143,12 @@ Sources/
 
 ### Making Changes
 
-- **UI**: Edit `SutraView` in `SutraApp.swift`
+- **UI**: Edit `SutraView.swift`
 - **Display text**: Edit `VerseText` in `SutraKit.swift` (unified source of truth)
 - **Verse content**: Edit `verses.json` (maintain bilingual parity)
 - **Icons**: Edit SVG sources, regenerate ICNS/PNG via ImageMagick + iconutil
 - **Notifications**: Edit `DailyNotifier.swift`
-- **State management**: Edit `VerseViewModel` in `SutraApp.swift`
+- **State management**: Edit `VerseViewModel.swift`
 
 ## Content & Licensing
 

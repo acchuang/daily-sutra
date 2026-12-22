@@ -49,12 +49,14 @@ Bilingual users switch languages mid-session; app maintains state and re-renders
 - Favorites system (heart icon, scrollable list)
 - Date browsing (calendar picker, jump to any past date)
 - Keyboard shortcuts (←/→ navigate, T today, Cmd+C copy, Esc close)
+- Optional global shortcut (Ctrl+Option+S) to open the panel from any app, off by default
 - Daily notifications with configurable time
 - Launch at login toggle
 - Warm paper / parchment tint toggle (gentle meditative reading ambience, persisted in UserDefaults)
 - Window placement toggle (anchored under menu bar vs freely draggable with coordinate persistence)
 - Pin/unpin panel (stays visible across app switches when pinned)
 - Copy formatted verse (title, verse, explanation, blessing, weekday) with visual feedback
+- Share the verse as an image through the macOS share menu
 - Full text toggle (classical translations + commentary)
 - Gentle inline onboarding and persistent keyboard shortcuts guide
 

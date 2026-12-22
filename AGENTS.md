@@ -70,12 +70,14 @@ and `<weekday> — Heart Sutra · <n>` (`<weekday> — 心經 · 第<n>段`) for
 this text is built by `VerseText` in `SutraKit`.
 
 Prev/Next/Today nav,
-A−/A+ font scale (persisted in `FontScale`, 0.85–1.8), optional warm paper tint (persisted in `WarmPaperTheme`), window placement mode (persisted in `AttachToMenubar`, default true; custom origin in `CustomPanelOriginX`, `CustomPanelOriginY`, `HasCustomPanelOrigin`), copy with visual feedback, and Quit.
+A−/A+ font scale (persisted in `FontScale`, 0.85–1.8), optional warm paper tint (persisted in `WarmPaperTheme`), window placement mode (persisted in `AttachToMenubar`, default true; custom origin in `CustomPanelOriginX`, `CustomPanelOriginY`, `HasCustomPanelOrigin`), copy with visual feedback, share as a PNG card (`ShareCard`, rendered on demand), and Quit.
 Keyboard shortcuts while the panel is key: ←/→ prev/next (ignored
 while a pane such as Settings is open), `T` today, `⌘,` settings, `Esc` close (closes
 the shortcuts overlay first if it is showing), `⌘C` copy the full formatted verse (defers to native selection-copy when text is
 selected). Letters go through `ShortcutKey.normalized`, so they work under Zhuyin and
-Cangjie input too. Right-click the menu-bar icon for a context menu (Show Verse / Copy
+Cangjie input too. `⌃⌥S` opens or closes the panel from any app when the user turns it on
+in Settings (`GlobalHotKey`, off by default; registered through Carbon, so it needs no
+Accessibility permission). Right-click the menu-bar icon for a context menu (Show Verse / Copy
 Today's Verse / Attach to Menu Bar / Snap to Menu Bar / Quit). The panel can either be
 anchored directly beneath the menu bar status item or freely dragged across the desktop,
 and a pin toggle keeps it open across focus loss (`hidesOnDeactivate` is bound to `VerseViewModel.pinned`).
@@ -113,8 +115,12 @@ diamond-sutra-bar/
 ├── scripts/make_icon.sh      # regenerate AppIcon.icns from dailySutra.png
 ├── scripts/make_menubar_icon.py  # derive MenubarIcon.png template from menubaricon.png
 ├── Sources/DailySutra/
-│   ├── SutraApp.swift       # @main App, AppLang, AppDelegate (status item + resizable NSPanel,
-│   │                        #   right-click menu, keyboard monitor, pin toggle)
+│   ├── SutraApp.swift       # @main App, AppLang, AppearanceChoice, Showing
+│   ├── AppDelegate.swift    # status item, resizable CardPanel, right-click menu, keyboard monitor
+│   ├── VerseViewModel.swift # app state and persisted settings
+│   ├── SutraView.swift      # all panel UI
+│   ├── ShareCard.swift      # the verse as a shareable PNG
+│   ├── GlobalHotKey.swift   # opt-in system-wide ⌃⌥S
 │   ├── DailyNotifier.swift  # schedules the opt-in daily reminders
 │   └── Resources/           # verses.json, AppIcon.icns, MenubarIcon.png
 ├── Sources/SutraKit/
