@@ -23,7 +23,7 @@ Built with SwiftUI + AppKit, Swift Package Manager. Native macOS, zero web depen
 - 🌐 **Bilingual**: English ↔ 繁體中文, instant 1-tap language switch in the header
 - 🎨 **Reading Ambience (Warm Paper Tint)** — optional soft parchment / Xuan paper (宣紙) background tint for quiet morning contemplation
 - 📅 **Deterministic daily pick** — the same verse for the same calendar date, anywhere, for a given app version; every verse appears exactly once per 42-day cycle
-- 🪟 **Floating & dockable panel** (400×560, resizable 320×400 min) — choose between anchored under the menu bar or freely draggable anywhere on screen, dismissible on focus loss
+- 🪟 **Floating & dockable panel** (400×560, resizable 320×400 min, size remembered) — choose between anchored under the menu bar or freely draggable anywhere on screen, dismissible on focus loss
 
 ### Navigation & Exploration
 - ⬅️ ➡️ **Arrow key navigation** — browse verses day by day
@@ -50,7 +50,7 @@ Built with SwiftUI + AppKit, Swift Package Manager. Native macOS, zero web depen
 | T | Return to today |
 | Cmd+C | Copy formatted verse (with checkmark confirmation) |
 | Cmd+, | Open Settings & Preferences sheet |
-| Esc | Close panel |
+| Esc | Close panel (or the shortcuts overlay, if showing) |
 | 1-tap Pill | Switch between English (EN) and Traditional Chinese (中) |
 | Header Dock Icon | Toggle between attached to menu bar and freely draggable mode |
 | Right-click Icon | Menu bar context menu (Show Verse, Copy Verse, Attach / Snap to Menu Bar, Quit) |

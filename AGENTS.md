@@ -4,16 +4,15 @@ A macOS menu bar app ("Daily Sutra") that shows a daily contemplative verse
 drawn randomly from the combined pool of the **Diamond Sutra**
 (金剛般若波羅蜜經, 32 品) and the **Heart Sutra** (般若波羅蜜多心經). Each verse
 shows the classical Chinese line, a modern English verse, a plain-language
-explanation, and a reflective meaning — toggleable between EN and 中. The
-app does not show which sutra a verse is from.
+explanation, and a reflective meaning — toggleable between EN and 中. Heart
+Sutra verses are named in the header; Diamond verses show a chapter number.
 
 ## Purpose
 
 Daily contemplation aid. One verse rotates in per day, drawn randomly from
 the combined Diamond + Heart pool; the user can switch language (中 | EN),
 navigate prev/next, resize text, copy, resize the panel, and quit. Click the
-menu bar icon to open the panel; it closes on focus loss. The sutra a verse
-belongs to is not shown.
+menu bar icon to open the panel; it closes on focus loss.
 
 ## Tech Stack
 
@@ -62,17 +61,28 @@ belongs to is not shown.
   weekday blessing when empty.
 
 The panel displays, per the selected language (中 | EN, persisted in
-`UserDefaults` key `AppLang`): header `<weekday> — Chapter <n>` (`<weekday> — 第<n>章` in 中, where `n` is the verse's per-sutra index — uniform across Diamond and Heart so the sutra stays hidden), the verse (pull-quote in EN; classical line in 中), a single `Explanation:` / `解釋：` paragraph that merges the explanation and the reflective meaning, then a closing per-verse blessing line (from `blessing`/`blessingZh`, with `{weekday}` substituted), ending in a per-verse contemplative emoji (theme-matched to the verse, e.g. 🪷 for the bodhisattva vow, 🛶 for the raft, 🪟 for the window) rather than a uniform 🙏. No sutra name is shown. Prev/Next/Today nav,
+`UserDefaults` key `AppLang`): the header, the verse (pull-quote with a
+"Paraphrase, AI-assisted" note in EN; classical line in 中), one unlabelled
+paragraph that merges the explanation and the reflective meaning, then a closing
+blessing line (from `blessing`/`blessingZh`, with `{weekday}` substituted). No
+emoji. The header is `<weekday> — Chapter <n>` (`<weekday> — 第<n>章`) for Diamond
+and `<weekday> — Heart Sutra · <n>` (`<weekday> — 心經 · 第<n>段`) for Heart. All of
+this text is built by `VerseText` in `SutraKit`.
+
+Prev/Next/Today nav,
 A−/A+ font scale (persisted in `FontScale`, 0.85–1.8), optional warm paper tint (persisted in `WarmPaperTheme`), window placement mode (persisted in `AttachToMenubar`, default true; custom origin in `CustomPanelOriginX`, `CustomPanelOriginY`, `HasCustomPanelOrigin`), copy with visual feedback, and Quit.
-Keyboard shortcuts while the panel is key: ←/→ prev/next, `T` today, `Esc` close,
-`⌘C` copy the full formatted verse (defers to native selection-copy when text is
-selected). Right-click the menu-bar icon for a context menu (Show Verse / Copy
+Keyboard shortcuts while the panel is key: ←/→ prev/next (ignored
+while a pane such as Settings is open), `T` today, `⌘,` settings, `Esc` close (closes
+the shortcuts overlay first if it is showing), `⌘C` copy the full formatted verse (defers to native selection-copy when text is
+selected). Letters go through `ShortcutKey.normalized`, so they work under Zhuyin and
+Cangjie input too. Right-click the menu-bar icon for a context menu (Show Verse / Copy
 Today's Verse / Attach to Menu Bar / Snap to Menu Bar / Quit). The panel can either be
 anchored directly beneath the menu bar status item or freely dragged across the desktop,
 and a pin toggle keeps it open across focus loss (`hidesOnDeactivate` is bound to `VerseViewModel.pinned`).
 The daily pick and weekday re-roll automatically at local midnight while the app
 stays open (a 60s day-rollover timer resets to today's verse).
-Default panel 400×560, min 320×400, user-resizable.
+Default panel 400×560, min 320×400, user-resizable; the last size is kept in
+`PanelWidth` / `PanelHeight` and clamped to the screen at launch.
 
 **Daily pick is a deterministic pseudo-random selection seeded by the date**
 (`DailyPick`: cycle-shuffle over the local day number) across the **entire
@@ -103,13 +113,14 @@ diamond-sutra-bar/
 ├── scripts/make_icon.sh      # regenerate AppIcon.icns from dailySutra.png
 ├── scripts/make_menubar_icon.py  # derive MenubarIcon.png template from menubaricon.png
 ├── Sources/DailySutra/
-│   ├── SutraApp.swift       # @main App, AppDelegate (status item + resizable NSPanel,
+│   ├── SutraApp.swift       # @main App, AppLang, AppDelegate (status item + resizable NSPanel,
 │   │                        #   right-click menu, keyboard monitor, pin toggle)
+│   ├── DailyNotifier.swift  # schedules the opt-in daily reminders
 │   └── Resources/           # verses.json, AppIcon.icns, MenubarIcon.png
 ├── Sources/SutraKit/
-│   └── SutraKit.swift       # Verse, AppLang, VerseStore, DailyPick (shared daily pick)
+│   └── SutraKit.swift       # Verse, VerseText, SutraChoice, VerseStore, DailyPick, ShortcutKey
 ├── Tests/DailySutraTests/
-│   └── DailyPickTests.swift # deterministic-pick self-check (swift test)
+│   └── DailyPickTests.swift # all unit tests (swift test)
 └── build/DailySutra.app  (build output, gitignore)
 ```
 
@@ -128,7 +139,7 @@ Run after replacing `menubaricon.png`. `scripts/make_icon.sh` regenerates
 
 ```
 swift build              # debug
-swift test               # DailyPick deterministic-pick self-check
+swift test               # unit tests
 ./build.sh               # release + assemble .app bundle
 open build/DailySutra.app
 ```
