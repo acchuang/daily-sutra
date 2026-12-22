@@ -395,3 +395,14 @@ final class SutraChoiceTests: XCTestCase {
         XCTAssertEqual(SutraChoice.heart.label(zh: true), "心經")
     }
 }
+
+final class ShortcutKeyTests: XCTestCase {
+    func testWorksAcrossInputSources() {
+        XCTAssertEqual(ShortcutKey.normalized(chars: "t", keyCode: 17), "t")
+        XCTAssertEqual(ShortcutKey.normalized(chars: "T", keyCode: 17), "t")    // Caps Lock
+        XCTAssertEqual(ShortcutKey.normalized(chars: "ㄔ", keyCode: 17), "t")   // Zhuyin
+        XCTAssertEqual(ShortcutKey.normalized(chars: "廿", keyCode: 17), "t")   // Cangjie
+        XCTAssertEqual(ShortcutKey.normalized(chars: "y", keyCode: 17), "y")    // Dvorak: the letter wins
+        XCTAssertNil(ShortcutKey.normalized(chars: "ㄆ", keyCode: 12))
+    }
+}

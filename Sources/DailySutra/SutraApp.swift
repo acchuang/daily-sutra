@@ -197,20 +197,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         guard let panel, panel.isKeyWindow, let vm = viewModel else { return false }
         let fr = panel.firstResponder
         let inControl = (fr is NSTextView) || (fr is NSControl)
-        if code == 123, !inControl { vm.prev(); return true }    // ←
-        if code == 124, !inControl { vm.next(); return true }    // →
-        if code == 53 { panel.orderOut(nil); return true }       // Esc
-        if mods.contains(.command), chars == "c" {
+        let key = ShortcutKey.normalized(chars: chars, keyCode: code)
+        if code == 53 {                                          // Esc
+            if vm.showShortcuts { vm.showShortcuts = false } else { panel.orderOut(nil) }
+            return true
+        }
+        if !inControl, !vm.isPaneOpen {
+            if code == 123 { vm.prev(); return true }            // ←
+            if code == 124 { vm.next(); return true }            // →
+        }
+        if mods.contains(.command), key == "c" {
             // Defer to native copy only when the user has actually selected text;
             // otherwise copy the full formatted verse.
             if let tv = fr as? NSTextView, tv.selectedRange().length > 0 { return false }
             vm.copyFormatted(); return true
         }
         if !mods.contains(.command) && !mods.contains(.control) && !mods.contains(.option),
-           chars == "t" {
+           key == "t" {
             vm.reset(); return true
         }
-        if mods.contains(.command), chars == "," {
+        if mods.contains(.command), key == "," {
             vm.toggleSettings(); return true
         }
         return false
@@ -650,12 +656,18 @@ final class VerseViewModel: ObservableObject {
         let cal = Calendar.current
         let base = cal.startOfDay(for: displayedDate)
         showing = .day(cal.date(byAdding: .day, value: n, to: base) ?? base)
+        closePanes()   // the footer buttons stay visible there; show the verse they move to
     }
 
     func prev() { shiftDay(-1) }
     func next() { shiftDay(1) }
     func reset() {
         showing = .day(Date())
+        closePanes()
+    }
+
+    var isPaneOpen: Bool { showFavorites || showHistory || showSettings }
+    private func closePanes() {
         showFavorites = false
         showHistory = false
         showSettings = false

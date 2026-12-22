@@ -158,6 +158,17 @@ public struct VerseText {
     }
 }
 
+/// Shortcut letters independent of the input source. Zhuyin and Cangjie report
+/// their own glyph for the T key, so anything non-ASCII falls back to the key position.
+public enum ShortcutKey {
+    private static let byKeyCode: [UInt16: String] = [8: "c", 17: "t", 43: ","]
+
+    public static func normalized(chars: String?, keyCode: UInt16) -> String? {
+        if let chars, chars.allSatisfy(\.isASCII), !chars.isEmpty { return chars.lowercased() }
+        return byKeyCode[keyCode]
+    }
+}
+
 /// Deterministic per-date verse pick — a pure function of the local calendar
 /// date and the pool size. Days are grouped into cycles of `count`; each cycle
 /// is a seeded shuffle of the pool, so every verse appears once per cycle and
