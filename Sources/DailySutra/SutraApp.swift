@@ -17,7 +17,6 @@ struct DiamondSutraBarApp: App {
 
 enum AppLang: String, CaseIterable {
     case en, zh
-    var label: String { self == .en ? "EN" : "中" }
 }
 
 enum AppearanceChoice: String, CaseIterable, Identifiable {
