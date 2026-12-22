@@ -759,6 +759,22 @@ struct SutraView: View {
 
             Spacer()
 
+            if let v = viewModel.current {
+                let label = viewModel.lang == .zh ? "以圖片分享" : "Share as image"
+                ShareLink(item: ShareImage(verse: v, zh: viewModel.lang == .zh, date: viewModel.displayedDate,
+                                           dark: colorScheme == .dark, warm: viewModel.warmPaper),
+                          preview: SharePreview(viewModel.text.citation(v))) {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 28, height: 28)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(label)
+                .accessibilityLabel(label)
+            }
+
             // Copy button with feedback animation
             Button(action: {
                 viewModel.copyFormatted()

@@ -180,6 +180,20 @@ final class VerseTextTests: XCTestCase {
         XCTAssertEqual(VerseText(zh: true).title(heart, on: monday), "星期一 — 心經 · 第4段")
     }
 
+    func testCitationNamesTheSutraOnce() {
+        let heart = Verse(index: 4, sutra: "heart", titleZh: "", titleEn: "", zh: "", en: "",
+                          verseEn: "x", verseZh: "x", explEn: "", explZh: "", meaning: "", meaningZh: "")
+        XCTAssertEqual(VerseText(zh: false).citation(v), "Diamond Sutra · Chapter 3")
+        XCTAssertEqual(VerseText(zh: true).citation(v), "金剛經 · 第3章")
+        XCTAssertEqual(VerseText(zh: false).citation(heart), "Heart Sutra · 4")
+        XCTAssertEqual(VerseText(zh: true).citation(heart), "心經 · 第4段")
+    }
+
+    func testFullDateFollowsLanguage() {
+        XCTAssertEqual(VerseText(zh: false).fullDate(monday), "January 1, 2024")
+        XCTAssertEqual(VerseText(zh: true).fullDate(monday), "2024年1月1日")
+    }
+
     func testOnlyTheEnglishQuoteCarriesTheParaphraseNote() {
         XCTAssertNotNil(VerseText(zh: false).quoteNote)
         XCTAssertNil(VerseText(zh: true).quoteNote)

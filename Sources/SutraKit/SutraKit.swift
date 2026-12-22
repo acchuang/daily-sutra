@@ -135,6 +135,19 @@ public struct VerseText {
         return zh ? "第\(v.index)章" : "Chapter \(v.index)"
     }
 
+    /// Names the sutra too, for text that leaves the app.
+    public func citation(_ v: Verse) -> String {
+        if v.sutra == "heart" { return position(v) }
+        return (zh ? "金剛經" : "Diamond Sutra") + " · " + position(v)
+    }
+
+    public func fullDate(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: zh ? "zh_TW" : "en_US")
+        f.dateStyle = .long
+        return f.string(from: date)
+    }
+
     public func title(_ v: Verse?, on date: Date) -> String {
         let day = weekday(date)
         guard let v else { return day }
