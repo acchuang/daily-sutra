@@ -28,7 +28,7 @@ if ! security find-identity -p codesigning | grep -q "\"$IDENTITY\""; then
 fi
 
 echo ">> signing $BUNDLE ($([ "$IDENTITY" = "-" ] && echo ad-hoc || echo "$IDENTITY"))"
-codesign -s "$IDENTITY" --force --deep "$BUNDLE" 2>/dev/null || codesign -s "$IDENTITY" --force "$BUNDLE"
+codesign -s "$IDENTITY" --force --options runtime "$BUNDLE"
 
 # ditto keeps AppleDouble (._*) files out of the zip; plain zip/unzip would break the seal
 echo ">> packaging build/$APP.zip"
