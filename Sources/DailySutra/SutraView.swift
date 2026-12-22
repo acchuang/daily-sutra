@@ -705,7 +705,8 @@ struct SutraView: View {
     }
 
     private var controls: some View {
-        HStack(spacing: 8) {
+        // Everything here has to fit the panel's 320pt minimum width in both languages.
+        HStack(spacing: 2) {
             // Day navigation
             iconButton("chevron.left", help: viewModel.lang == .zh ? "上一日 (←)" : "Previous verse (←)") {
                 viewModel.prev()
@@ -715,12 +716,9 @@ struct SutraView: View {
             Button(action: {
                 withAnimation(.easeInOut(duration: 0.15)) { viewModel.reset() }
             }) {
-                HStack(spacing: 4) {
-                    Image(systemName: viewModel.isToday ? "calendar" : "calendar.badge.clock")
-                        .font(.system(size: 11))
-                    Text(viewModel.lang == .zh ? "今日" : "Today")
-                        .font(.system(size: 11, weight: .medium))
-                }
+                Text(viewModel.lang == .zh ? "今日" : "Today")
+                    .font(.system(size: 11, weight: .medium))
+                    .fixedSize()
                 .foregroundStyle(viewModel.isToday ? .secondary : Color.accentColor)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
@@ -757,7 +755,7 @@ struct SutraView: View {
                 withAnimation(.easeInOut(duration: 0.15)) { viewModel.toggleHistory() }
             }
 
-            Spacer()
+            Spacer(minLength: 0)
 
             if let v = viewModel.current {
                 let label = viewModel.lang == .zh ? "以圖片分享" : "Share as image"
@@ -779,17 +777,10 @@ struct SutraView: View {
             Button(action: {
                 viewModel.copyFormatted()
             }) {
-                HStack(spacing: 4) {
-                    Image(systemName: viewModel.copyFeedback ? "checkmark" : "doc.on.doc")
-                        .font(.system(size: 11, weight: .medium))
-                    if viewModel.copyFeedback {
-                        Text(viewModel.lang == .zh ? "已複製" : "Copied")
-                            .font(.system(size: 11, weight: .medium))
-                    }
-                }
-                .foregroundStyle(viewModel.copyFeedback ? Color.green : Color.secondary)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
+                Image(systemName: viewModel.copyFeedback ? "checkmark" : "doc.on.doc")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(viewModel.copyFeedback ? Color.green : Color.secondary)
+                    .frame(width: 28, height: 28)
                 .background(viewModel.copyFeedback ? Color.green.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             .buttonStyle(.plain)
