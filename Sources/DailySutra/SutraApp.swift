@@ -84,6 +84,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         panel.hidesOnDeactivate = true
         panel.level = .floating
         panel.minSize = NSSize(width: 320, height: 400)
+        let savedSize = NSSize(width: UserDefaults.standard.double(forKey: "PanelWidth"),
+                               height: UserDefaults.standard.double(forKey: "PanelHeight"))
+        if savedSize.width >= panel.minSize.width, savedSize.height >= panel.minSize.height {
+            // The size may come from a larger display that is no longer attached.
+            let screen = NSScreen.main?.visibleFrame.size ?? savedSize
+            panel.setContentSize(NSSize(width: min(savedSize.width, screen.width - 16),
+                                        height: min(savedSize.height, screen.height - 16)))
+        }
         panel.isReleasedWhenClosed = false
         panel.isMovableByWindowBackground = !vm.attachToMenubar
         // Use NSHostingView as contentView (not contentViewController) so the
@@ -292,11 +300,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             panel.setFrame(targetFrame, display: true)
         }
 
-        if let vm = viewModel, !vm.attachToMenubar {
-            UserDefaults.standard.set(panel.frame.origin.x, forKey: "CustomPanelOriginX")
-            UserDefaults.standard.set(panel.frame.origin.y, forKey: "CustomPanelOriginY")
-            UserDefaults.standard.set(true, forKey: "HasCustomPanelOrigin")
-        }
+        saveDetachedOrigin()
     }
 
     @MainActor private func restoreSavedPositionOrSnap() {
@@ -316,7 +320,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         snapToMenubar(animate: false)
     }
 
-    @MainActor func windowDidMove(_ notification: Notification) {
+    @MainActor func windowDidMove(_ notification: Notification) { saveDetachedOrigin() }
+
+    @MainActor func windowDidEndLiveResize(_ notification: Notification) {
+        guard let panel else { return }
+        UserDefaults.standard.set(panel.frame.width, forKey: "PanelWidth")
+        UserDefaults.standard.set(panel.frame.height, forKey: "PanelHeight")
+        saveDetachedOrigin()   // dragging the left or bottom edge moves the origin too
+    }
+
+    @MainActor private func saveDetachedOrigin() {
         guard let panel, let vm = viewModel, !vm.attachToMenubar else { return }
         let origin = panel.frame.origin
         UserDefaults.standard.set(origin.x, forKey: "CustomPanelOriginX")
