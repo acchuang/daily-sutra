@@ -5,6 +5,9 @@ import ServiceManagement
 import UserNotifications
 import SutraKit
 import QuartzCore
+import os
+
+private let logger = Logger(subsystem: "com.acchuang.daily-sutra", category: "App")
 
 @main
 struct DiamondSutraBarApp: App {
@@ -238,6 +241,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
 
     @MainActor private func openPanel() {
         guard let panel else { return }
+        viewModel?.refreshLaunchAtLogin()
         let isAttached = viewModel?.attachToMenubar ?? true
         if isAttached {
             snapToMenubar()
@@ -615,17 +619,27 @@ final class VerseViewModel: ObservableObject {
 
     func toggleLaunchAtLogin() {
         let svc = SMAppService.mainApp
-        if launchAtLogin {
-            try? svc.unregister()
-        } else {
-            try? svc.register()
+        let enabling = !launchAtLogin
+        do {
+            if enabling { try svc.register() } else { try svc.unregister() }
+        } catch {
+            logger.error("login item change failed: \(error.localizedDescription)")
         }
-        // Reflect the actual system state regardless of the call's success.
-        launchAtLogin = (svc.status == .enabled)
+        refreshLaunchAtLogin()
+        // macOS holds the item until the user allows it; take them to the switch.
+        if enabling, svc.status == .requiresApproval {
+            SMAppService.openSystemSettingsLoginItems()
+        }
+    }
+
+    /// Reflects the actual system state, which can also change in System Settings.
+    func refreshLaunchAtLogin() {
+        launchAtLogin = SMAppService.mainApp.status == .enabled
     }
 
     func bigger() { setScale(fontScale + 0.1) }
     func smaller() { setScale(fontScale - 0.1) }
+    func resetScale() { setScale(1.0) }
     private func setScale(_ v: Double) {
         fontScale = min(max(v, 0.85), 1.8)
         UserDefaults.standard.set(fontScale, forKey: Self.kScale)
@@ -1057,6 +1071,7 @@ struct SutraView: View {
             }
             Spacer(minLength: 0)
         }
+        .onAppear { historyDate = min(viewModel.displayedDate, Date()) }
     }
 
     private var favoritesList: some View {
@@ -1202,7 +1217,7 @@ struct SutraView: View {
                         .help(viewModel.lang == .zh ? "縮小文字" : "Smaller text")
                         .accessibilityLabel(viewModel.lang == .zh ? "縮小文字" : "Smaller text")
 
-                        Text("\(Int(viewModel.fontScale * 100))%")
+                        Text("\(Int((viewModel.fontScale * 100).rounded()))%")
                             .font(.system(size: 11, design: .monospaced))
                             .foregroundStyle(.secondary)
                             .frame(width: 44, alignment: .center)
@@ -1218,8 +1233,7 @@ struct SutraView: View {
                         Spacer()
 
                         Button(viewModel.lang == .zh ? "重設" : "Reset") {
-                            viewModel.fontScale = 1.0
-                            UserDefaults.standard.set(1.0, forKey: "FontScale")
+                            viewModel.resetScale()
                         }
                         .buttonStyle(.borderless)
                         .font(.caption)
