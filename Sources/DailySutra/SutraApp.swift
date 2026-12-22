@@ -162,17 +162,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
             if let url = Bundle.main.url(forResource: "MenubarIcon", withExtension: "png"),
-               let img = NSImage(contentsOf: url) {
+               let img = NSImage(contentsOf: url),
+               max(img.size.width, img.size.height) > 0 {
                 img.isTemplate = true          // transparent silhouette → auto light/dark
                 // fit within the menu bar, preserving aspect (icon is not square)
                 let maxDim: CGFloat = 22
-                let maxSize = max(img.size.width, img.size.height)
-                guard maxSize > 0 else {
-                    button.image = NSImage(systemSymbolName: "circle.dashed", accessibilityDescription: "Daily Sutra")
-                    self.statusItem = item
-                    return
-                }
-                let s = maxDim / maxSize
+                let s = maxDim / max(img.size.width, img.size.height)
                 img.size = NSSize(width: img.size.width * s, height: img.size.height * s)
                 button.image = img
             } else {
