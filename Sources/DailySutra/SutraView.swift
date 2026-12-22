@@ -4,6 +4,7 @@ import SwiftUI
 
 struct SutraView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject var viewModel: VerseViewModel
     @State private var historyDate = Date()
     @State private var showExpanded = false
@@ -45,6 +46,7 @@ struct SutraView: View {
                 shortcutsOverlay
             }
         }
+        .transaction { if reduceMotion { $0.animation = nil } }
         .alert(viewModel.lang == .zh ? "通知權限未開啟" : "Notifications Not Enabled", isPresented: $viewModel.notifyDeniedAlert) {
             Button(viewModel.lang == .zh ? "打開系統設定" : "Open System Settings") {
                 viewModel.openNotificationSettings()
