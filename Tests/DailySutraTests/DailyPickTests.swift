@@ -14,6 +14,17 @@ final class DailyPickTests: XCTestCase {
         XCTAssertTrue((0..<count).contains(i1), "index must be within the pool")
     }
 
+    /// Reminder ids use the day number. UTC dates gave both of these evenings
+    /// 2027-03-14, so one reminder silently replaced the other.
+    func testDayNumberIsDistinctAcrossDSTChange() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "America/New_York")!
+        let before = cal.date(from: DateComponents(year: 2027, month: 3, day: 13, hour: 19, minute: 30))!
+        let after = cal.date(from: DateComponents(year: 2027, month: 3, day: 14, hour: 19, minute: 30))!
+        XCTAssertEqual(DailyPick.dayNumber(for: after, in: cal.timeZone),
+                       DailyPick.dayNumber(for: before, in: cal.timeZone) + 1)
+    }
+
     func testNegativeSeedStillInBounds() {
         // A date far in the past gives a negative day number and cycle; the
         // result must still be a valid index.

@@ -167,8 +167,7 @@ public struct VerseText {
 public enum DailyPick {
     public static func index(count: Int, for date: Date = Date()) -> Int {
         guard count > 0 else { return 0 }
-        let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
-        let day = dayNumber(year: c.year ?? 1970, month: c.month ?? 1, day: c.day ?? 1)
+        let day = dayNumber(for: date)
         let cycle = floorDiv(day, count)
         var order = shuffled(cycle: cycle, count: count)
         // Never repeat a verse across the cycle seam. The swap only touches
@@ -177,6 +176,14 @@ public enum DailyPick {
             order.swapAt(0, 1)
         }
         return order[day - cycle * count]
+    }
+
+    /// Number of the local calendar day containing `date`; consecutive days differ by exactly 1.
+    public static func dayNumber(for date: Date, in timeZone: TimeZone = .current) -> Int {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = timeZone
+        let c = cal.dateComponents([.year, .month, .day], from: date)
+        return dayNumber(year: c.year ?? 1970, month: c.month ?? 1, day: c.day ?? 1)
     }
 
     private static func shuffled(cycle: Int, count: Int) -> [Int] {
