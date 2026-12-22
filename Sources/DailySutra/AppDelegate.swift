@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
     private var statusItem: NSStatusItem?
     private var viewModel: VerseViewModel?
     private var keyMonitor: Any?
+    @MainActor private lazy var hotKey = GlobalHotKey { [weak self] in self?.hotKeyPressed() }
     private var cancellables = Set<AnyCancellable>()
 
     deinit {
@@ -77,6 +78,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
                 panel.isMovableByWindowBackground = !attach
                 if attach {
                     self.snapToMenubar(animate: true)
+                }
+            }
+            .store(in: &cancellables)
+
+        vm.$globalHotKey
+            .receive(on: RunLoop.main)
+            .sink { [weak self] enabled in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.viewModel?.globalHotKeyFailed = !self.hotKey.setEnabled(enabled)
                 }
             }
             .store(in: &cancellables)
@@ -194,6 +205,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         } else {
             openPanel()
         }
+    }
+
+    // A pinned panel can be visible behind another app; bring it forward instead of closing it.
+    @MainActor private func hotKeyPressed() {
+        guard let panel else { return }
+        if panel.isVisible, panel.isKeyWindow { panel.orderOut(nil) } else { openPanel() }
     }
 
     @MainActor private func openPanel() {

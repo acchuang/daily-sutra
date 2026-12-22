@@ -654,6 +654,22 @@ struct SutraView: View {
                 .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 8) {
+                    Toggle(viewModel.lang == .zh ? "全域快捷鍵 ⌃⌥S" : "Global Shortcut ⌃⌥S", isOn: Binding(
+                        get: { viewModel.globalHotKey },
+                        set: { viewModel.setGlobalHotKey($0) }
+                    ))
+                    .toggleStyle(.checkbox)
+                    .font(.caption)
+
+                    Text(viewModel.globalHotKeyFailed
+                         ? (viewModel.lang == .zh ? "macOS 無法註冊此快捷鍵，可能已被其他 App 使用。" : "macOS could not register this shortcut. Another app may be using it.")
+                         : (viewModel.lang == .zh ? "在任何 App 中開啟或關閉視窗。" : "Opens or closes the panel from any app."))
+                        .font(.system(size: 11))
+                        .foregroundStyle(viewModel.globalHotKeyFailed ? Color.orange : Color.secondary)
+                        .padding(.leading, 20)
+
+                    Divider()
+
                     Button(action: { viewModel.showShortcuts = true }) {
                         HStack {
                             Image(systemName: "command")
@@ -818,6 +834,9 @@ struct SutraView: View {
                     shortcutRow(keys: "T", desc: viewModel.lang == .zh ? "回到今日經文" : "Return to today's verse")
                     shortcutRow(keys: "⌘C", desc: viewModel.lang == .zh ? "複製整則經文與意解" : "Copy formatted verse")
                     shortcutRow(keys: "Esc", desc: viewModel.lang == .zh ? "關閉浮動視窗" : "Close panel")
+                    if viewModel.globalHotKey {
+                        shortcutRow(keys: "⌃⌥S", desc: viewModel.lang == .zh ? "從任何 App 開啟或關閉" : "Open or close from any app")
+                    }
                 }
 
                 Divider().padding(.vertical, 2)

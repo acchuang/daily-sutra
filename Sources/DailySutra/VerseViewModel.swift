@@ -31,10 +31,12 @@ final class VerseViewModel: ObservableObject {
     @Published var warmPaper: Bool
     @Published var appearance: AppearanceChoice
     @Published var attachToMenubar: Bool
+    @Published var globalHotKey: Bool
+    @Published var globalHotKeyFailed = false
 
     private static let kLang = "AppLang", kScale = "FontScale", kFavs = "Favorites"
     private static let kNotify = "NotifyEnabled", kNotifyAt = "NotifyMinutes"
-    private static let kOnboarded = "OnboardingCompleted", kWarmPaper = "WarmPaperTheme", kAttach = "AttachToMenubar", kSutra = "SutraChoice", kAppearance = "AppearanceChoice"
+    private static let kOnboarded = "OnboardingCompleted", kWarmPaper = "WarmPaperTheme", kAttach = "AttachToMenubar", kSutra = "SutraChoice", kAppearance = "AppearanceChoice", kHotKey = "GlobalHotKey"
     private static let defaultNotifyMinutes = 8 * 60
     private var rolloverTimer: Timer?
     private var currentDay: Int = 0
@@ -51,6 +53,7 @@ final class VerseViewModel: ObservableObject {
         let savedMinutes = UserDefaults.standard.object(forKey: Self.kNotifyAt) as? Int
         self.notifyMinutes = savedMinutes ?? Self.defaultNotifyMinutes
         self.warmPaper = UserDefaults.standard.bool(forKey: Self.kWarmPaper)
+        self.globalHotKey = UserDefaults.standard.bool(forKey: Self.kHotKey)
         self.appearance = AppearanceChoice(rawValue: UserDefaults.standard.string(forKey: Self.kAppearance) ?? "") ?? .system
         if UserDefaults.standard.object(forKey: Self.kAttach) == nil {
             self.attachToMenubar = true
@@ -184,6 +187,11 @@ final class VerseViewModel: ObservableObject {
     func setAttachToMenubar(_ v: Bool) {
         attachToMenubar = v
         UserDefaults.standard.set(v, forKey: Self.kAttach)
+    }
+
+    func setGlobalHotKey(_ v: Bool) {
+        globalHotKey = v
+        UserDefaults.standard.set(v, forKey: Self.kHotKey)
     }
 
     func toggleAttachToMenubar() {
