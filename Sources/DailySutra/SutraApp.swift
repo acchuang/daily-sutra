@@ -244,7 +244,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
 
     @MainActor private func openPanel() {
         guard let panel else { return }
-        viewModel?.refreshLaunchAtLogin()
         let isAttached = viewModel?.attachToMenubar ?? true
         if isAttached {
             snapToMenubar()
@@ -313,6 +312,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             }
         }
         snapToMenubar(animate: false)
+    }
+
+    // Login item and notification permission can change in System Settings while
+    // the panel is closed or pinned, so re-read both whenever it gains focus.
+    @MainActor func windowDidBecomeKey(_ notification: Notification) {
+        viewModel?.refreshLaunchAtLogin()
+        viewModel?.refreshNotifyPermission()
     }
 
     @MainActor func windowDidMove(_ notification: Notification) { saveDetachedOrigin() }
@@ -420,6 +426,7 @@ final class VerseViewModel: ObservableObject {
     @Published var pinned = false      // keep panel open across focus loss
     @Published var showOnboarding = false
     @Published var notifyDeniedAlert = false
+    @Published var notifyBlocked = false    // reminder is on, but macOS will not deliver it
     @Published var copyFeedback = false
     @Published var warmPaper: Bool
     @Published var appearance: AppearanceChoice
@@ -491,10 +498,29 @@ final class VerseViewModel: ObservableObject {
             notifyEnabled = granted
             UserDefaults.standard.set(granted, forKey: Self.kNotify)
             if granted {
+                notifyBlocked = false
                 refreshNotifications()
             } else {
                 notifyDeniedAlert = true
             }
+        }
+    }
+
+    /// Permission can be revoked after the reminder was turned on. Asking again
+    /// only prompts if macOS has no answer on record; otherwise it reports it.
+    func refreshNotifyPermission() {
+        guard notifyEnabled else { return }
+        Task {
+            let blocked = !(await DailyNotifier.requestAuthorization())
+            if notifyBlocked, !blocked, notifyEnabled { refreshNotifications() }
+            notifyBlocked = blocked
+        }
+    }
+
+    func openNotificationSettings() {
+        let id = Bundle.main.bundleIdentifier ?? ""
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(id)") {
+            NSWorkspace.shared.open(url)
         }
     }
 
@@ -769,7 +795,7 @@ struct SutraView: View {
         }
         .alert(viewModel.lang == .zh ? "通知權限未開啟" : "Notifications Not Enabled", isPresented: $viewModel.notifyDeniedAlert) {
             Button(viewModel.lang == .zh ? "打開系統設定" : "Open System Settings") {
-                NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Library/PreferencePanes/Notifications.prefPane"))
+                viewModel.openNotificationSettings()
             }
             Button(viewModel.lang == .zh ? "取消" : "Cancel", role: .cancel) { }
         } message: {
@@ -1204,6 +1230,20 @@ struct SutraView: View {
                                     .fixedSize()
                             }
                             .padding(.leading, 20)
+
+                            if viewModel.notifyBlocked {
+                                HStack(spacing: 6) {
+                                    Label(viewModel.lang == .zh ? "macOS 已封鎖通知" : "Blocked by macOS",
+                                          systemImage: "exclamationmark.triangle")
+                                        .foregroundStyle(.secondary)
+                                    Button(viewModel.lang == .zh ? "打開系統設定" : "Open System Settings") {
+                                        viewModel.openNotificationSettings()
+                                    }
+                                    .buttonStyle(.link)
+                                }
+                                .font(.caption)
+                                .padding(.leading, 20)
+                            }
                         }
                     }
                 }
