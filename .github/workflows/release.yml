@@ -21,10 +21,38 @@ jobs:
       - name: Test
         run: swift test
 
+      - name: Import signing identity
+        env:
+          SIGNING_P12_BASE64: ${{ secrets.SIGNING_P12_BASE64 }}
+          SIGNING_P12_PASSWORD: ${{ secrets.SIGNING_P12_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_P12_BASE64" ]; then
+            echo "No signing secret, build will be ad-hoc."
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          p12="$RUNNER_TEMP/signing.p12"
+          keychain_password=$(openssl rand -hex 24)
+          printf '%s' "$SIGNING_P12_BASE64" | base64 -D > "$p12"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$p12" -k "$keychain" -f pkcs12 -P "$SIGNING_P12_PASSWORD" -T /usr/bin/codesign
+          rm "$p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+
       - name: Build .app bundle and zip
         run: |
           chmod +x build.sh
           ./build.sh
+
+      # An ad-hoc release would change the app's designated requirement for users.
+      - name: Require the release identity on tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          codesign --verify --deep --strict build/DailySutra.app
+          codesign -dvv build/DailySutra.app 2>&1 | grep -F "Authority=Daily Sutra Self-Signed"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4

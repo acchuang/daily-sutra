@@ -120,7 +120,7 @@ The site is a direct-upload Cloudflare Pages project, so pushing to GitHub does 
 wrangler pages deploy landing --project-name daily-sutra --branch main
 ```
 
-App releases are separate: pushing a `v*` tag runs the Release build workflow.
+App releases are separate: pushing a `v*` tag runs the Release build workflow. It signs with the identity in the `SIGNING_P12_BASE64` and `SIGNING_P12_PASSWORD` repo secrets, and a tag build fails without it.
 
 ### Project Structure
 
