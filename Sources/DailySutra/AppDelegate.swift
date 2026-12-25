@@ -227,9 +227,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
 
     @MainActor func snapToMenubar(animate: Bool = false) {
         guard let button = statusItem?.button, let panel else { return }
-        guard let btnFrame = button.window?.convertToScreen(button.bounds) else { return }
+        guard var btnFrame = button.window?.convertToScreen(button.bounds) else { return }
 
-        let screen = button.window?.screen ?? NSScreen.main
+        var screen = button.window?.screen ?? NSScreen.main
+        // A hidden icon reports a frame outside the menu bar: use the top right corner instead.
+        if !MenuBarIcon.isPlaced(btnFrame, screens: NSScreen.screens.map(\.frame)), let main = NSScreen.main {
+            screen = main
+            btnFrame = NSRect(x: main.visibleFrame.maxX, y: main.visibleFrame.maxY, width: 0, height: 0)
+        }
         let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1920, height: 1080)
 
         let panelWidth = panel.frame.width

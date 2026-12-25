@@ -33,7 +33,7 @@ osascript -e 'tell application "System Events" to key code 1 using {control down
 
 Pressing it again closes the panel. If the installed app also has this shortcut on, turn it off there first, or both may respond.
 
-Don't rely on pressing the status item: macOS sometimes leaves it out of a fresh copy's accessibility tree. In that case the panel opens at the lower left of the screen, not under the menu bar. To check the status item or panel placement, look at a screenshot.
+Don't rely on pressing the status item: a menu bar manager can hide the icon of a copy it doesn't know, which also removes it from the accessibility tree. The panel then opens at the top right of the screen, not under the icon. To check the status item or panel placement, look at a screenshot.
 
 The panel is the untitled window, 400x560; ignore the hidden "Daily Sutra Settings" window. System Events can't see the buttons' accessibility labels, so find a button by its tooltip:
 

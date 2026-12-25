@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 import os
 
 private let logger = Logger(subsystem: "com.acchuang.daily-sutra", category: "SutraKit")
@@ -179,6 +180,17 @@ public enum ShortcutKey {
     public static func normalized(chars: String?, keyCode: UInt16) -> String? {
         if let chars, chars.allSatisfy(\.isASCII), !chars.isEmpty { return chars.lowercased() }
         return byKeyCode[keyCode]
+    }
+}
+
+/// Whether a status item's frame is really in a menu bar. When macOS or a menu
+/// bar manager hides the icon, its frame sits somewhere else, such as the bottom left.
+public enum MenuBarIcon {
+    public static func isPlaced(_ icon: CGRect, screens: [CGRect]) -> Bool {
+        // 60 pt covers notched menu bars; an auto-hidden bar parks the icon just above the screen.
+        screens.contains { screen in
+            icon.midX >= screen.minX && icon.midX < screen.maxX && abs(icon.midY - screen.maxY) <= 60
+        }
     }
 }
 

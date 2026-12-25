@@ -420,3 +420,18 @@ final class ShortcutKeyTests: XCTestCase {
         XCTAssertNil(ShortcutKey.normalized(chars: "ㄆ", keyCode: 12))
     }
 }
+
+final class MenuBarIconTests: XCTestCase {
+    func testOnlyMenuBarFramesCountAsPlaced() {
+        let main = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let above = CGRect(x: -200, y: 982, width: 1920, height: 1080)
+        func placed(_ x: CGFloat, _ y: CGFloat, _ screens: [CGRect]) -> Bool {
+            MenuBarIcon.isPlaced(CGRect(x: x, y: y, width: 30, height: 24), screens: screens)
+        }
+        XCTAssertTrue(placed(1200, 952, [main]))
+        XCTAssertTrue(placed(1200, 990, [main]))            // auto-hidden menu bar
+        XCTAssertTrue(placed(1500, 2036, [main, above]))    // second display
+        XCTAssertFalse(placed(0, 0, [main]))                // hidden, bottom left
+        XCTAssertFalse(placed(-4000, 952, [main]))          // pushed off the side
+    }
+}
