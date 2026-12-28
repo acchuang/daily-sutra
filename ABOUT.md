@@ -65,12 +65,12 @@ Both sacred texts teach the profound wisdom of prajñāpāramitā—the dissolut
 
 ## Accessibility & Craft
 
-- **Keyboard-first**: full navigation without mouse dependency (← / → to browse, T for today, ⌘C to copy, Esc to close).
+- **Keyboard-first**: full navigation without mouse dependency (← / → to browse up to today, T for today, ⌘C to copy, ⌘, for Settings, Esc to step back or close, ⌘Q to quit).
 - **Flexible Window Placement**: Choose between anchoring cleanly beneath the menu bar status icon or freely dragging across multiple displays, with position persistence and quick menu bar snapping.
-- **VoiceOver & Screen Readers**: fully discrete button focus, localized labels, and clean semantic structure.
+- **VoiceOver & Screen Readers**: fully discrete button focus, localized labels, modal focus containment, copy announcements, and clean semantic structure.
+- **Dynamic Type & Font Scaling**: respects macOS Dynamic Type alongside manual 0.85× to 1.8× scaling with live percentage feedback.
 - **Reading Ambience**: optional warm paper / parchment tint (宣紙色調) for a soft, meditative morning atmosphere.
 - **Light and dark mode**: follows macOS appearance by default, or choose Light or Dark in settings, with organic cream and charcoal-amber warmth.
-- **Font scaling**: 0.85× to 1.8× with live percentage feedback.
 - **Bilingual**: English and Traditional Chinese (繁體中文) with 1-tap switching and full parity.
 
 ## Privacy
@@ -111,7 +111,7 @@ Explanations, meanings, blessings, and app design: **MIT License** (AI-assisted 
 
 ---
 
-**Daily Sutra v1.4.0** | Made with 🙏 for contemplation
+**Daily Sutra v1.5.0** | Made with 🙏 for contemplation
 
 If you find this app useful, consider:
 - Sharing it with friends interested in Buddhist practice

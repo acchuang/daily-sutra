@@ -30,6 +30,12 @@ struct ShareImage: Transferable {
 private struct ShareCard: View {
     let image: ShareImage
 
+    private static let lotusIcon: NSImage? = {
+        guard let url = Bundle.main.url(forResource: "MenubarIcon", withExtension: "png"),
+              let img = NSImage(contentsOf: url) else { return nil }
+        return img
+    }()
+
     private var text: VerseText { VerseText(zh: image.zh) }
     private var background: Color {
         switch (image.dark, image.warm) {
@@ -46,11 +52,15 @@ private struct ShareCard: View {
                 .font(.system(size: 28, design: .serif))
                 .lineSpacing(8)
                 .fixedSize(horizontal: false, vertical: true)
-            if let note = text.quoteNote {
-                Text(note).font(.system(size: 12)).foregroundStyle(.secondary)
-            }
             Divider()
-            HStack {
+            HStack(spacing: 8) {
+                if let icon = Self.lotusIcon {
+                    Image(nsImage: icon)
+                        .resizable()
+                        .renderingMode(.template)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 14, height: 14)
+                }
                 Text(text.citation(image.verse))
                 Spacer()
                 Text(text.fullDate(image.date))

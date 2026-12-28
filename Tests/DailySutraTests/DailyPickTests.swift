@@ -132,10 +132,16 @@ final class DailyPickTests: XCTestCase {
             XCTAssertFalse(verse.en.contains("_"), "Full-text English has raw italic markup: \(verse.id)")
             XCTAssertFalse(verse.en.contains("\n "), "Full-text English has indented or hard-wrapped lines: \(verse.id)")
             XCTAssertFalse(verse.en.contains("INDEX") || verse.en.contains("TRANSCRIBER"), "Full-text English has book back matter: \(verse.id)")
+            XCTAssertFalse(verse.en.contains("Handbook of Chinese Buddhism"), "Full-text English leaked Gemmell footnote: \(verse.id)")
+            XCTAssertFalse(verse.en.contains("The Apostle Paul"), "Full-text English leaked Gemmell footnote: \(verse.id)")
+            XCTAssertNotEqual(verse.verseEn, verse.explEn, "Explanation should not duplicate the verse verbatim: \(verse.id)")
         }
 
-        let chapter4 = diamondVerses.first { $0.index == 4 }?.en ?? ""
-        XCTAssertTrue(chapter4.contains("Let his livelihood be kindliness,\nHis conduct righteousness,"), "Quoted verse must keep its line breaks")
+        let chapter3 = diamondVerses.first { $0.index == 3 }?.en ?? ""
+        XCTAssertFalse(chapter3.hasSuffix("\u{201C}"), "Chapter 3 must not trail a stray opening quote")
+
+        let chapter26 = diamondVerses.first { $0.index == 26 }?.en ?? ""
+        XCTAssertTrue(chapter26.contains("I am not to be perceived by means of any visible form,\nNor sought after by means of any audible sound;"), "Quoted Gatha must keep its line breaks")
     }
 }
 /// VerseText is the single source of truth for rendered verse text — the panel,
@@ -163,7 +169,26 @@ final class VerseTextTests: XCTestCase {
     func testExplanationMergesMeaning() {
         XCTAssertEqual(VerseText(zh: false).explanation(v),
                        "Help without keeping score. The helper dissolves.")
-        XCTAssertEqual(VerseText(zh: true).explanation(v), "幫忙不記帳。 助人者亦空。")
+        XCTAssertEqual(VerseText(zh: true).explanation(v), "幫忙不記帳。助人者亦空。")
+    }
+
+    func testHeaderTitleAndChapterTitle() {
+        let heart = Verse(index: 4, sutra: "heart", titleZh: "般若波羅蜜多心經", titleEn: "Heart Sutra · 4",
+                          zh: "", en: "", verseEn: "x", verseZh: "x",
+                          explEn: "", explZh: "", meaning: "", meaningZh: "")
+        let dec24 = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2024, month: 12, day: 24))!
+        XCTAssertEqual(VerseText(zh: false).headerTitle(v, on: monday, isToday: true, isFavorite: false, now: monday),
+                       "Monday — Diamond Sutra · Chapter 3")
+        XCTAssertEqual(VerseText(zh: false).headerTitle(v, on: monday, isToday: false, isFavorite: false, now: dec24),
+                       "Jan 1 — Diamond Sutra · Chapter 3")
+        XCTAssertEqual(VerseText(zh: true).headerTitle(v, on: monday, isToday: false, isFavorite: false, now: dec24),
+                       "1月1日 — 金剛經 · 第3章")
+        XCTAssertEqual(VerseText(zh: false).headerTitle(v, on: monday, isToday: false, isFavorite: true, now: dec24),
+                       "Saved · Diamond Sutra · Chapter 3")
+        XCTAssertEqual(VerseText(zh: true).headerTitle(heart, on: monday, isToday: false, isFavorite: true, now: dec24),
+                       "收藏 · 心經 · 第4段")
+        XCTAssertEqual(VerseText(zh: true).chapterTitle(v), "大乘正宗分")
+        XCTAssertNil(VerseText(zh: true).chapterTitle(heart))
     }
 
     func testEmptyExplanationYieldsEmptyString() {
@@ -239,6 +264,7 @@ final class VerseStoreTests: XCTestCase {
         let verses = VerseStore.load(from: invalidURL)
         XCTAssertEqual(verses.count, 1, "fallback provides a single placeholder verse")
         XCTAssertEqual(verses[0].id, "diamond_0", "fallback verse has placeholder ID")
+        XCTAssertTrue(verses[0].isFallback, "fallback verse must report isFallback == true")
     }
 
     func testFallbackOnMissingResource() {
@@ -417,7 +443,8 @@ final class ShortcutKeyTests: XCTestCase {
         XCTAssertEqual(ShortcutKey.normalized(chars: "ㄔ", keyCode: 17), "t")   // Zhuyin
         XCTAssertEqual(ShortcutKey.normalized(chars: "廿", keyCode: 17), "t")   // Cangjie
         XCTAssertEqual(ShortcutKey.normalized(chars: "y", keyCode: 17), "y")    // Dvorak: the letter wins
-        XCTAssertNil(ShortcutKey.normalized(chars: "ㄆ", keyCode: 12))
+        XCTAssertEqual(ShortcutKey.normalized(chars: "ㄆ", keyCode: 12), "q")   // Zhuyin Q
+        XCTAssertNil(ShortcutKey.normalized(chars: "ㄇ", keyCode: 0))
     }
 }
 

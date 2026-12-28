@@ -635,6 +635,12 @@ button {
   background-color: var(--color-sand-hover);
 }
 
+.panel-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  pointer-events: none;
+}
+
 /* Panel Body */
 .panel-body {
   padding: 24px 22px;
@@ -656,6 +662,13 @@ button {
   line-height: 1.48;
   color: var(--color-text-primary);
   font-weight: 500;
+}
+
+.verse-chapter-title {
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  color: var(--color-text-tertiary);
 }
 
 .verse-explanation-box {

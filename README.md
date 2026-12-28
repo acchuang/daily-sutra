@@ -19,25 +19,25 @@ Built with SwiftUI + AppKit, Swift Package Manager. Native macOS, zero web depen
 
 ### Core & Contemplation
 - 🕉️ **42 Sutra Verses** — curated from the Diamond Sutra (32 chapters) and Heart Sutra (10 contemplations) in a single unified pool
-- 📜 **Distilled Reading Card** — reading view focused on scripture, reflection and blessing, set in a regular-weight serif
-- 🌐 **Bilingual**: English ↔ 繁體中文, instant 1-tap language switch in the header
+- 📜 **Distilled Reading Card** — reading view focused on scripture, reflection and blessing, set in a regular-weight serif with Dynamic Type support
+- 🌐 **Bilingual**: English ↔ 繁體中文, instant 1-tap language switch in the header; header names the sutra (`Diamond Sutra` / `金剛經` vs `Heart Sutra` / `心經`), shows the calendar date when browsing past days or `Saved` / `收藏` for favorites, and displays canonical Chinese chapter titles (`品名`) beneath Diamond Sutra quotes in `中`
 - 🎨 **Reading Ambience (Warm Paper Tint)** — optional soft parchment / Xuan paper (宣紙) background tint for quiet morning contemplation
 - 📅 **Deterministic daily pick** — the same verse for the same calendar date, anywhere, for a given app version; every verse appears exactly once per 42-day cycle
 - 🪟 **Floating & dockable panel** (400×560, resizable 320×400 min, size remembered) — choose between anchored under the menu bar or freely draggable anywhere on screen, dismissible on focus loss
 
 ### Navigation & Exploration
-- ⬅️ ➡️ **Arrow key navigation** — browse verses day by day
+- ⬅️ ➡️ **Arrow key navigation** — browse verses day by day (stops at today)
 - 📅 **Calendar picker** — jump to any past date and read that day's verse
-- ❤️ **Favorites** — save verses (heart icon), persistent list
-- 📖 **Full Text toggle** — tap "Full Text" to reveal classical translations and parallel texts
+- ❤️ **Favorites** — save verses (heart icon), persistent list with inline remove
+- 📖 **Full Classical Text** — open clean classical translations (Gemmell footnotes stripped; active line highlighted inside the Chinese Heart Sutra) with source credits and commentary note at the bottom
 - 🔍 **Search-free design** — intentional simplicity, no filtering or algorithms
 
 ### Customization & Settings
-- ⚙️ **Dedicated Settings Panel** — clean preferences sheet for system and reading controls
+- ⚙️ **Consolidated Settings Panel** — three clean groups (Reading & Appearance, Reminders & Startup, Window & Shortcuts) with standalone Quit action and inline login-item error reporting
 - 📖 **Daily Sutra choice** — draw the daily verse from both sutras (default), Diamond only (32 verses) or Heart only (10 verses); switching can change today's verse
-- 📌 **Window Placement (Attached vs Draggable)** — switch between anchored directly beneath the menu bar status icon (centered with 2pt gap and screen edge margins) or freely draggable across screens with coordinate memory; includes smooth 0.2s ease-out snapping animation, resize anchoring (top edge pinned below menu bar), and an instant "Snap to Menu Bar" reset button
+- 📌 **Window Placement (Attached vs Draggable)** — toggle in Settings or the right-click menu between anchored directly beneath the menu bar status icon (centered with 2pt gap and screen edge margins, including safe top-right placement when hidden) or freely draggable across screens with coordinate memory; includes smooth 0.2s ease-out snapping animation, resize anchoring, and an instant "Snap to Menu Bar" reset button
 - 📜 **Warm Paper Tint** — toggleable soothing cream / charcoal amber undertone
-- 🔤 **Text scale**: 0.85× to 1.8× with − / + controls (persisted, percentage readout)
+- 🔤 **Text scale**: 0.85× to 1.8× with − / + / Reset controls (disabled at bounds, persisted, percentage readout) and Dynamic Type scaling
 - 🔔 **Daily notifications** — opt-in reminder at a time you choose, with a warning in Settings if macOS is blocking it
 - 📍 **Pin panel** — keep visible across app switches (toggleable)
 - 🚀 **Launch at Login** — auto-start via `SMAppService`
@@ -46,22 +46,22 @@ Built with SwiftUI + AppKit, Swift Package Manager. Native macOS, zero web depen
 ### Accessibility & Controls
 | Shortcut / Control | Action |
 |--------------------|--------|
-| ← / → | Previous / Next verse |
+| ← / → | Previous / Next day (stops at today) |
 | T | Return to today |
-| Cmd+C | Copy formatted verse (with checkmark confirmation) |
+| Cmd+C | Copy formatted verse (`Copied` / `已複製` badge + VoiceOver announcement; defers to native selection copy when text is selected) |
 | Cmd+, | Open Settings & Preferences sheet |
-| Esc | Close panel (or the shortcuts overlay, if showing) |
+| Esc | Step back from shortcuts / sub-views, or close panel |
+| Cmd+Q | Quit Daily Sutra |
 | Ctrl+Option+S | Open or close the panel from any app (off by default, turn on in Settings) |
 | 1-tap Pill | Switch between English (EN) and Traditional Chinese (中) |
-| Header Dock Icon | Toggle between attached to menu bar and freely draggable mode |
-| Right-click Icon | Menu bar context menu (Show Verse, Copy Verse, Attach / Snap to Menu Bar, Quit) |
-| VoiceOver | Fully discrete button navigation with localized labels |
+| Right-click Icon | Bilingual menu bar context menu (Show Verse, Copy Today's Verse, Attach / Snap to Menu Bar, Quit) |
+| VoiceOver | Fully discrete button navigation with localized labels, modal focus containment, and copy announcement |
 | Reduce Motion | Follows the macOS setting |
 
 ### Copy & Share
 - 📋 **Formatted copy** (Cmd+C) — verse + title + explanation + blessing + weekday
-- ✅ **Instant visual feedback** — button confirms with an animated checkmark upon copy
-- 🖼️ **Share as image** — send the verse as a picture through the macOS share menu
+- ✅ **Instant visual feedback** — button morphs into a `Copied` / `已複製` checkmark pill upon copy and announces to VoiceOver
+- 🖼️ **Share as image** — send the verse as a PNG card featuring the lotus mark through the macOS share menu
 - 🖇️ **Universal paste** — paste into notes, journaling apps, email, or messages
 
 ### Onboarding & Guidance
@@ -189,4 +189,4 @@ For major changes, open an issue first.
 
 ---
 
-**Daily Sutra v1.4.0** | Made with 🙏 for contemplation and practice
+**Daily Sutra v1.5.0** | Made with 🙏 for contemplation and practice

@@ -8,6 +8,7 @@ public struct Verse: Codable, Identifiable, Equatable, Hashable {
     public let index: Int          // 1...N within its sutra
     public let sutra: String        // "diamond" | "heart"
     public var id: String { "\(sutra)_\(index)" }
+    public var isFallback: Bool { index == 0 && verseEn.isEmpty && verseZh.isEmpty }
     public let titleZh: String     // 品名 e.g. 法會因由分第一
     public let titleEn: String     // section label
     public let zh: String          // classical Chinese full passage (Kumārajīva / Xuanzang, PD)
@@ -111,7 +112,8 @@ public struct VerseText {
     public func explanation(_ v: Verse) -> String {
         let expl = zh ? v.explZh : v.explEn
         let meaning = zh ? v.meaningZh : v.meaning
-        return expl + (meaning.isEmpty ? "" : (expl.isEmpty ? "" : " ") + meaning)
+        let sep = zh ? "" : " "
+        return expl + (meaning.isEmpty ? "" : (expl.isEmpty ? "" : sep) + meaning)
     }
 
     /// Credit for the classical text + translation shown in Full Text.
@@ -155,6 +157,35 @@ public struct VerseText {
         return "\(day) — \(position(v))"
     }
 
+    public func shortDate(_ date: Date, now: Date = Date()) -> String {
+        let cal = Calendar.current
+        let sameYear = cal.component(.year, from: date) == cal.component(.year, from: now)
+        let f = DateFormatter()
+        f.locale = Locale(identifier: zh ? "zh_TW" : "en_US")
+        if zh {
+            f.dateFormat = sameYear ? "M月d日" : "yyyy年M月d日"
+        } else {
+            f.dateFormat = sameYear ? "MMM d" : "MMM d, yyyy"
+        }
+        return f.string(from: date)
+    }
+
+    public func headerTitle(_ v: Verse?, on date: Date, isToday: Bool, isFavorite: Bool, now: Date = Date()) -> String {
+        guard let v else { return isToday ? weekday(date) : shortDate(date, now: now) }
+        if isFavorite {
+            return zh ? "收藏 · \(citation(v))" : "Saved · \(citation(v))"
+        }
+        if isToday {
+            return "\(weekday(date)) — \(citation(v))"
+        }
+        return "\(shortDate(date, now: now)) — \(citation(v))"
+    }
+
+    public func chapterTitle(_ v: Verse) -> String? {
+        guard v.sutra == "diamond", !v.titleZh.isEmpty else { return nil }
+        return v.titleZh
+    }
+
     public func blessing(_ v: Verse?, on date: Date) -> String {
         let day = weekday(date)
         if let v {
@@ -175,7 +206,7 @@ public struct VerseText {
 /// Shortcut letters independent of the input source. Zhuyin and Cangjie report
 /// their own glyph for the T key, so anything non-ASCII falls back to the key position.
 public enum ShortcutKey {
-    private static let byKeyCode: [UInt16: String] = [8: "c", 17: "t", 43: ","]
+    private static let byKeyCode: [UInt16: String] = [8: "c", 12: "q", 17: "t", 43: ","]
 
     public static func normalized(chars: String?, keyCode: UInt16) -> String? {
         if let chars, chars.allSatisfy(\.isASCII), !chars.isEmpty { return chars.lowercased() }

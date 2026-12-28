@@ -42,3 +42,7 @@ enum Showing: Equatable {
     case day(Date)
     case verse(Verse)
 }
+
+enum ActivePane: Equatable {
+    case verse, fullText, favorites, history, settings
+}

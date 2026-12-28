@@ -109,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
                     win.orderOut(nil)
                     win.close()
                     self.openPanel()
-                    self.viewModel?.showSettings = true
+                    self.viewModel?.activePane = .settings
                 }
             }
             .store(in: &cancellables)
@@ -161,34 +161,51 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         }
     }
 
-    // Keyboard shortcuts while the panel is key: ← prev, → next, T today,
-    // Esc close, ⌘C copy the full formatted verse (left to native selection
-    // copy when text is selected). Returns true to swallow the event.
+    // Keyboard shortcuts while the panel is key: ←/→ prev/next (on verse card),
+    // T today, ⌘C copy formatted verse (defers to native selection copy when text
+    // is selected), ⌘, settings, ⌘Q quit, Esc step back / close.
     @MainActor private func handleKey(code: UInt16, mods: NSEvent.ModifierFlags, chars: String?) -> Bool {
         guard let panel, panel.isKeyWindow, let vm = viewModel else { return false }
         let fr = panel.firstResponder
         let inControl = (fr is NSTextView) || (fr is NSControl)
         let key = ShortcutKey.normalized(chars: chars, keyCode: code)
+        let cmdOnly = mods.contains(.command) && !mods.contains(.control) && !mods.contains(.option)
+        let noMods = !mods.contains(.command) && !mods.contains(.control) && !mods.contains(.option)
+
         if code == 53 {                                          // Esc
-            if vm.showShortcuts { vm.showShortcuts = false } else { panel.orderOut(nil) }
+            if vm.showShortcuts {
+                vm.showShortcuts = false
+            } else if vm.activePane != .verse {
+                vm.activePane = .verse
+            } else {
+                panel.orderOut(nil)
+            }
             return true
         }
-        if !inControl, !vm.isPaneOpen {
-            if code == 123 { vm.prev(); return true }            // ←
-            if code == 124 { vm.next(); return true }            // →
+        if cmdOnly, key == "q" {
+            NSApp.terminate(nil)
+            return true
         }
-        if mods.contains(.command), key == "c" {
+        if cmdOnly, key == "," {
+            vm.showShortcuts = false
+            vm.toggleSettings()
+            return true
+        }
+        if cmdOnly, key == "c" {
             // Defer to native copy only when the user has actually selected text;
-            // otherwise copy the full formatted verse.
+            // otherwise copy the full formatted verse when viewing a verse.
             if let tv = fr as? NSTextView, tv.selectedRange().length > 0 { return false }
-            vm.copyFormatted(); return true
+            guard (vm.activePane == .verse || vm.activePane == .fullText), !vm.showShortcuts else { return false }
+            vm.copyFormatted()
+            return true
         }
-        if !mods.contains(.command) && !mods.contains(.control) && !mods.contains(.option),
-           key == "t" {
-            vm.reset(); return true
+        if !inControl, !vm.showShortcuts, vm.activePane == .verse {
+            if code == 123 { vm.prev(); return true }            // ←
+            if code == 124 { if vm.canGoNext { vm.next() }; return true } // →
         }
-        if mods.contains(.command), key == "," {
-            vm.toggleSettings(); return true
+        if !inControl, !vm.showShortcuts, noMods, key == "t" {
+            vm.reset()
+            return true
         }
         return false
     }
@@ -225,9 +242,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         NSApp.activate(ignoringOtherApps: true)
     }
 
-    @MainActor func snapToMenubar(animate: Bool = false) {
-        guard let button = statusItem?.button, let panel else { return }
-        guard var btnFrame = button.window?.convertToScreen(button.bounds) else { return }
+    @MainActor private func anchoredFrame(for size: NSSize) -> NSRect? {
+        guard let button = statusItem?.button,
+              var btnFrame = button.window?.convertToScreen(button.bounds) else { return nil }
 
         var screen = button.window?.screen ?? NSScreen.main
         // A hidden icon reports a frame outside the menu bar: use the top right corner instead.
@@ -237,13 +254,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         }
         let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1920, height: 1080)
 
-        let panelWidth = panel.frame.width
-        let panelHeight = panel.frame.height
-
         // Horizontal centering beneath the status item icon, clamped to screen margins
-        let desiredX = btnFrame.midX - (panelWidth / 2)
+        let desiredX = btnFrame.midX - (size.width / 2)
         let minX = visible.minX + 8
-        let maxX = max(minX, visible.maxX - panelWidth - 8)
+        let maxX = max(minX, visible.maxX - size.width - 8)
         let targetX = min(max(desiredX, minX), maxX)
 
         // Vertical anchoring: top edge sits directly below the menu bar
@@ -253,12 +267,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         let targetTopY = min(desiredTopY, maxTopY)
 
         // Cocoa origin is bottom-left
-        var targetOriginY = targetTopY - panelHeight
-        if targetOriginY < visible.minY && panelHeight <= visible.height {
+        var targetOriginY = targetTopY - size.height
+        if targetOriginY < visible.minY && size.height <= visible.height {
             targetOriginY = visible.minY + 8
         }
 
-        let targetFrame = NSRect(x: targetX, y: targetOriginY, width: panelWidth, height: panelHeight)
+        return NSRect(x: targetX, y: targetOriginY, width: size.width, height: size.height)
+    }
+
+    @MainActor func snapToMenubar(animate: Bool = false) {
+        guard let panel, let targetFrame = anchoredFrame(for: panel.frame.size) else { return }
 
         if animate && panel.isVisible && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             NSAnimationContext.runAnimationGroup { context in
@@ -315,38 +333,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
     }
 
     @MainActor func windowDidResize(_ notification: Notification) {
-        guard let panel, let vm = viewModel, vm.attachToMenubar else { return }
-        guard let button = statusItem?.button, let btnFrame = button.window?.convertToScreen(button.bounds) else { return }
-        let screen = button.window?.screen ?? NSScreen.main
-        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1920, height: 1080)
-        let panelWidth = panel.frame.width
-        let panelHeight = panel.frame.height
-
-        let desiredX = btnFrame.midX - (panelWidth / 2)
-        let minX = visible.minX + 8
-        let maxX = max(minX, visible.maxX - panelWidth - 8)
-        let targetX = min(max(desiredX, minX), maxX)
-
-        let targetTopY = min(btnFrame.minY - 2, visible.maxY - 2)
-        let targetOriginY = targetTopY - panelHeight
-        panel.setFrameOrigin(NSPoint(x: targetX, y: targetOriginY))
+        guard let panel, let vm = viewModel, vm.attachToMenubar,
+              let target = anchoredFrame(for: panel.frame.size) else { return }
+        panel.setFrameOrigin(target.origin)
     }
 
     // Right-click context menu on the menu-bar icon.
     @MainActor private func showMenu(from button: NSStatusBarButton) {
+        let zh = viewModel?.lang == .zh
         let menu = NSMenu()
-        menu.addItem(withTitle: "Show Verse", action: #selector(menuShowVerse(_:)), keyEquivalent: "")
-        menu.addItem(withTitle: "Copy Today's Verse", action: #selector(menuCopyVerse(_:)), keyEquivalent: "")
+        menu.addItem(withTitle: zh ? "顯示今日經文" : "Show Verse", action: #selector(menuShowVerse(_:)), keyEquivalent: "")
+        menu.addItem(withTitle: zh ? "複製今日經文" : "Copy Today's Verse", action: #selector(menuCopyVerse(_:)), keyEquivalent: "")
         menu.addItem(.separator())
         let isAttached = viewModel?.attachToMenubar ?? true
-        let attachItem = NSMenuItem(title: "Attach to Menu Bar", action: #selector(menuToggleAttach(_:)), keyEquivalent: "")
+        let attachItem = NSMenuItem(title: zh ? "依附於選單列" : "Attach to Menu Bar", action: #selector(menuToggleAttach(_:)), keyEquivalent: "")
         attachItem.state = isAttached ? .on : .off
         menu.addItem(attachItem)
         if !isAttached {
-            menu.addItem(withTitle: "Snap to Menu Bar", action: #selector(menuSnapToMenubar(_:)), keyEquivalent: "")
+            menu.addItem(withTitle: zh ? "重置至選單列下方" : "Snap to Menu Bar", action: #selector(menuSnapToMenubar(_:)), keyEquivalent: "")
         }
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Daily Sutra", action: #selector(menuQuit(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: zh ? "結束 Daily Sutra" : "Quit Daily Sutra", action: #selector(menuQuit(_:)), keyEquivalent: "q")
         for item in menu.items { item.target = self }
         if let evt = NSApp.currentEvent {
             NSMenu.popUpContextMenu(menu, with: evt, for: button)
@@ -373,11 +380,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
     @MainActor @objc func menuSnapToMenubar(_ s: Any?) { snapToMenubar(animate: true) }
     @MainActor @objc func showSettingsWindow(_ s: Any?) {
         openPanel()
-        viewModel?.showSettings = true
+        viewModel?.activePane = .settings
     }
     @MainActor @objc func showPreferencesWindow(_ s: Any?) {
         openPanel()
-        viewModel?.showSettings = true
+        viewModel?.activePane = .settings
     }
     @objc func menuQuit(_ s: Any?) { NSApp.terminate(nil) }
 }

@@ -80,10 +80,25 @@ def segment_english(raw):
     # split merged chapter 3 (which actually holds 3+4) — find ch4_split
     if 3 in sections and 4 not in sections and ch4_split in sections[3]:
         idx = sections[3].index(ch4_split)
-        sections[4] = sections[3][idx:].strip()
-        sections[3] = sections[3][:idx].strip()
-    # drop [N] markers, then tidy; the translator's footnotes stay in the text
-    return {k: tidy(re.sub(r"\[\d+\]", "", v)) for k,v in sections.items()}
+        # If an opening curly/straight quote sits immediately before ch4_split, move it to chapter 4.
+        split_at = idx
+        while split_at > 0 and sections[3][split_at - 1] in ("“", "\""):
+            split_at -= 1
+        sections[4] = sections[3][split_at:].strip()
+        sections[3] = sections[3][:split_at].strip()
+    # Strip numbered footnote blocks (lines starting with [N] followed by whitespace)
+    # and inline [N] markers before tidying, so footnote commentary is dropped.
+    return {k: tidy(strip_footnotes(v)) for k,v in sections.items()}
+
+def strip_footnotes(t):
+    """Drop numbered footnote blocks (paragraphs beginning with `[N] `) and
+    remove inline `[N]` citation markers from the remaining sutra prose."""
+    cleaned = []
+    for p in re.split(r"\n\s*\n", t):
+        if re.match(r"^\s*\[\d+\]\s", p):
+            continue
+        cleaned.append(re.sub(r"\[\d+\]", "", p))
+    return "\n\n".join(cleaned)
 
 def is_verse(lines):
     """Gemmell quotes poetry as 3+ short lines that each open with a capital;

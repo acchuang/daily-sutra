@@ -69,17 +69,49 @@
     return lang === 'zh' ? zhDays[day] : enDays[day];
   }
 
-  function formatDateHeading(date, verse, lang) {
-    const dayName = formatWeekday(date, lang);
-    if (!verse) return dayName;
-    if (verse.sutra === 'heart') {
-      return lang === 'zh'
-        ? `${dayName} — 心經 · 第${verse.index}段`
-        : `${dayName} — Heart Sutra · ${verse.index}`;
+  function isSameLocalDay(a, b) {
+    return a.getFullYear() === b.getFullYear() &&
+      a.getMonth() === b.getMonth() &&
+      a.getDate() === b.getDate();
+  }
+
+  function isPastLocalDay(a, b) {
+    const startA = new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime();
+    const startB = new Date(b.getFullYear(), b.getMonth(), b.getDate()).getTime();
+    return startA < startB;
+  }
+
+  function formatShortDate(date, lang) {
+    const now = new Date();
+    const sameYear = date.getFullYear() === now.getFullYear();
+    if (lang === 'zh') {
+      const md = `${date.getMonth() + 1}月${date.getDate()}日`;
+      return sameYear ? md : `${date.getFullYear()}年${md}`;
     }
-    return lang === 'zh'
-      ? `${dayName} — 第${verse.index}章`
-      : `${dayName} — Chapter ${verse.index}`;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const md = `${months[date.getMonth()]} ${date.getDate()}`;
+    return sameYear ? md : `${md}, ${date.getFullYear()}`;
+  }
+
+  function formatCitation(verse, lang) {
+    if (verse.sutra === 'heart') {
+      return lang === 'zh' ? `心經 · 第${verse.index}段` : `Heart Sutra · ${verse.index}`;
+    }
+    return lang === 'zh' ? `金剛經 · 第${verse.index}章` : `Diamond Sutra · Chapter ${verse.index}`;
+  }
+
+  function formatDateHeading(date, verse, lang, isPreset) {
+    const today = new Date();
+    const isToday = isSameLocalDay(date, today);
+    if (!verse) return isToday ? formatWeekday(date, lang) : formatShortDate(date, lang);
+    const citation = formatCitation(verse, lang);
+    if (isPreset) {
+      return lang === 'zh' ? `收藏 · ${citation}` : `Saved · ${citation}`;
+    }
+    if (isToday) {
+      return `${formatWeekday(date, lang)} — ${citation}`;
+    }
+    return `${formatShortDate(date, lang)} — ${citation}`;
   }
 
   // --- Render Simulator ---
@@ -105,12 +137,18 @@
     }
 
     const isZh = (currentLang === 'zh');
+    const isPreset = (currentVerseIndex !== null);
     const weekdayStr = formatWeekday(simDate, currentLang);
 
-    // Title: Single uniform header title exactly matching native macOS app (hiding sutra name)
-    titleEl.textContent = formatDateHeading(simDate, verse, currentLang);
+    // Title matches native macOS app header
+    titleEl.textContent = formatDateHeading(simDate, verse, currentLang, isPreset);
     if (dayTagEl) {
       dayTagEl.style.display = 'none';
+    }
+
+    const nextBtn = document.getElementById('sim-next-day');
+    if (nextBtn) {
+      nextBtn.disabled = isPreset || !isPastLocalDay(simDate, new Date());
     }
 
     // In-card language toggle pill
@@ -119,13 +157,23 @@
       simLangToggle.textContent = isZh ? 'EN' : '中';
     }
 
-    // Pull-quote
+    // Pull-quote & canonical Chinese chapter title (品名)
     quoteEl.textContent = isZh ? verse.verseZh : `“${verse.verseEn}”`;
+    const chapterEl = document.getElementById('sim-chapter-title');
+    if (chapterEl) {
+      if (isZh && verse.sutra === 'diamond' && verse.titleZh) {
+        chapterEl.textContent = verse.titleZh;
+        chapterEl.style.display = 'block';
+      } else {
+        chapterEl.textContent = '';
+        chapterEl.style.display = 'none';
+      }
+    }
 
     // Explanation & Reflection
     const expl = isZh ? verse.explZh : verse.explEn;
     const meaning = isZh ? verse.meaningZh : verse.meaning;
-    const combined = [expl, meaning].filter(Boolean).join(' ');
+    const combined = [expl, meaning].filter(Boolean).join(isZh ? '' : ' ');
     explBox.textContent = combined;
 
     // Blessing
@@ -137,7 +185,7 @@
     blessingText.textContent = renderedBlessing;
 
     // Full Text
-    fullTextToggle.textContent = isZh ? '完整經文與對照' : 'Full Classical Text';
+    fullTextToggle.textContent = isZh ? '完整經文' : 'Full Classical Text';
     const credit = isZh ? verse.sourceZh : verse.sourceEn;
     const note = isZh ? '解說與祝福：AI 輔助撰寫，由作者審閱' : 'Paraphrase, commentary and blessings: AI-assisted, author-reviewed';
     fullTextContent.textContent = (isZh
@@ -158,11 +206,11 @@
 
     const isZh = (currentLang === 'zh');
     const weekdayStr = formatWeekday(simDate, currentLang);
-    const title = formatDateHeading(simDate, verse, currentLang);
+    const title = formatDateHeading(simDate, verse, currentLang, currentVerseIndex !== null);
     const quote = isZh ? verse.verseZh : `“${verse.verseEn}”`;
     const expl = isZh ? verse.explZh : verse.explEn;
     const meaning = isZh ? verse.meaningZh : verse.meaning;
-    const combinedExpl = [expl, meaning].filter(Boolean).join(' ');
+    const combinedExpl = [expl, meaning].filter(Boolean).join(isZh ? '' : ' ');
     const explParagraph = combinedExpl;
     const rawBlessing = isZh ? verse.blessingZh : verse.blessing;
     const blessing = rawBlessing
@@ -190,7 +238,7 @@
       nav_simulator: 'Live Simulator',
       nav_philosophy: 'Philosophy',
       nav_install: 'Install & FAQ',
-      download_btn: 'Download v1.4.0',
+      download_btn: 'Download v1.5.0',
       eyebrow_text: 'A Contemplative macOS Companion · Open Source & 100% Offline',
       hero_title: 'Quiet wisdom for your morning desk.',
       hero_sub: 'One passage each day from the Diamond Sutra, the Heart Sutra, or both, floating quietly in your menu bar. A fixed daily pick, classical Chinese text, plain-language reflections, and zero digital noise.',
@@ -198,7 +246,7 @@
       hero_cta_simulator: 'Try Live Simulator ↓',
       hero_meta_os: 'macOS 14 Sonoma or later',
       hero_meta_arch: 'Apple Silicon only',
-      hero_meta_size: '1.8 MB · Zero Telemetry',
+      hero_meta_size: '1.9 MB · Zero Telemetry',
 
       sim_label: 'Interactive macOS Card Simulator',
       sim_heading: 'Experience the morning contemplation ritual right now',
@@ -222,7 +270,7 @@
       phil_card2_title: '42 Sacred Contemplations',
       phil_card2_desc: 'Curated from the 32 chapters of the Diamond Sutra and 10 contemplative movements of the Heart Sutra. Read both in one pool, or choose Diamond only or Heart only in Settings.',
       phil_card3_title: 'Bilingual Parallel Dignity',
-      phil_card3_desc: 'Authentic 5th-century Kumārajīva (鳩摩羅什) classical Chinese and Xuanzang (玄奘) Heart Sutra text, accompanied by contemporary English paraphrases, plain-language explanations, and reflective commentary. Source credits sit at the foot of every Full Text view, and the English pull-quote is labeled as an AI-assisted paraphrase.',
+      phil_card3_desc: 'Authentic 5th-century Kumārajīva (鳩摩羅什) classical Chinese and Xuanzang (玄奘) Heart Sutra text, accompanied by contemporary English paraphrases, plain-language explanations, and reflective commentary. Source credits and commentary notes sit at the foot of every Full Text view.',
       phil_card4_title: 'Warm Paper Reading Ambience',
       phil_card4_desc: 'Inspired by traditional Xuan paper (宣紙淡墨). Switch seamlessly between modern glass and soothing warm paper tint to soothe your eyes during early dawn or late evening reflections.',
 
@@ -237,7 +285,7 @@
       feat_card4_title: 'Font Scaling (0.85× to 1.8×)',
       feat_card4_desc: 'Adjust typography effortlessly for studio displays or compact laptop screens with persistent font scaling.',
       feat_card5_title: 'Native SwiftUI + AppKit',
-      feat_card5_desc: 'Built purely with Swift 5.9. Zero Electron, zero webviews. Instantaneous launch, a 1.8 MB download, and 0.0% idle CPU.',
+      feat_card5_desc: 'Built purely with Swift 5.9. Zero Electron, zero webviews. Instantaneous launch, a 1.9 MB download, and 0.0% idle CPU.',
       feat_card6_title: '100% Offline & Private',
       feat_card6_desc: 'Zero analytics, zero crash telemetry, zero network requests. Your daily contemplation is entirely private between you and your machine.',
 
@@ -254,7 +302,7 @@
       install_tag: 'Getting Started',
       install_title: 'Install Daily Sutra in seconds.',
       install_step1_title: '1. Download Release',
-      install_step1_desc: 'Download DailySutra.zip from the official GitHub Release (v1.4.0).',
+      install_step1_desc: 'Download DailySutra.zip from the official GitHub Release (v1.5.0).',
       install_step2_title: '2. Move to Applications',
       install_step2_desc: 'Unzip the archive and drag DailySutra.app into your /Applications folder.',
       install_step3_title: '3. Open & Contemplate',
@@ -270,7 +318,7 @@
       faq_tag: 'Questions & Answers',
       faq_title: 'Frequently Asked Questions',
       faq_q1: 'Which sutras are included?',
-      faq_a1: 'Daily Sutra contains 42 contemplative passages: all 32 chapters of the Diamond Sutra (金剛般若波羅蜜經, Kumārajīva text) and 10 contemplative verses from the Heart Sutra (般若波羅蜜多心經, Xuanzang text). By default they share one pool; the card header reads "Chapter N" or "Heart Sutra · N". In Settings, set Daily Sutra to Both, Diamond or Heart to read from just one.',
+      faq_a1: 'Daily Sutra contains 42 contemplative passages: all 32 chapters of the Diamond Sutra (金剛般若波羅蜜經, Kumārajīva text) and 10 contemplative verses from the Heart Sutra (般若波羅蜜多心經, Xuanzang text). By default they share one pool; the card header reads "Diamond Sutra · Chapter N" or "Heart Sutra · N", and Chinese cards show the chapter title (品名). In Settings, set Daily Sutra to Both, Diamond or Heart to read from just one.',
       faq_q2: 'Does Daily Sutra collect any personal data or make network calls?',
       faq_a2: 'None whatsoever. Daily Sutra is completely offline. The entire verse database is bundled within the app. There are no tracking libraries, no Google Analytics, no external API calls, and no accounts required.',
       faq_q3: 'How does the daily verse rotate?',
@@ -293,7 +341,7 @@
       nav_simulator: '線上體驗',
       nav_philosophy: '設計理念',
       nav_install: '安裝與常見問題',
-      download_btn: '下載 v1.4.0',
+      download_btn: '下載 v1.5.0',
       eyebrow_text: 'macOS 原生選單列小工具 · 開源 · 100% 離線無追蹤',
       hero_title: '在忙碌的工作桌面，\n留一段清淨晨光。',
       hero_sub: '每天早上在選單列打開一則金剛經或心經，也可以在設定裡只選其中一部。不靠演算法，純粹依照日期輪播；收錄鳩摩羅什與玄奘大師經典譯本，並附上白話解讀與每日祝福。',
@@ -301,7 +349,7 @@
       hero_cta_simulator: '直接在線上試用 ↓',
       hero_meta_os: '支援 macOS 14 Sonoma 或更新版本',
       hero_meta_arch: '僅支援 Apple Silicon',
-      hero_meta_size: '檔案僅 1.8 MB · 零追蹤碼',
+      hero_meta_size: '檔案僅 1.9 MB · 零追蹤碼',
 
       sim_label: 'macOS 選單列互動模擬器',
       sim_heading: '現在就能直接體驗早晨的閱讀卡片',
@@ -325,7 +373,7 @@
       phil_card2_title: '42 則經典般若篇章',
       phil_card2_desc: '精選金剛經 32 分與心經 10 段核心觀照。可兩部一起讀，也能在設定裡只選金剛經或只選心經。每天早上花一兩分鐘讀一則，不賣弄玄學，踏實沉澱。',
       phil_card3_title: '原文與白話並列',
-      phil_card3_desc: '完整收錄五世紀鳩摩羅什大師譯本與七世紀玄奘大師心經原典，附上現代英譯、平實白話解釋與生活體會。每則完整經文底部都有出處標註，英文金句也會標明是 AI 輔助意譯。',
+      phil_card3_desc: '完整收錄五世紀鳩摩羅什大師譯本與七世紀玄奘大師心經原典，附上現代英譯、平實白話解釋與生活體會。每則完整經文底部都有出處與註解說明。',
       phil_card4_title: '宣紙色溫閱讀感',
       phil_card4_desc: '開啟宣紙色溫（Warm Paper Tint），底色會換成淡淡的米黃色，清晨或深夜看螢幕比較不刺眼。',
 
@@ -340,7 +388,7 @@
       feat_card4_title: '字體自由縮放 (0.85×–1.8×)',
       feat_card4_desc: '無論是大螢幕還是 13 吋筆電，都能在設定裡調整最舒適的字體大小，設定會自動儲存。',
       feat_card5_title: '純 Swift 5.9 原生開發',
-      feat_card5_desc: '純 Swift 搭配 AppKit 與 SwiftUI，不包 Electron 或 Webview。軟體大小只有 1.8 MB，平常待命時 CPU 使用率為 0.0%。',
+      feat_card5_desc: '純 Swift 搭配 AppKit 與 SwiftUI，不包 Electron 或 Webview。軟體大小只有 1.9 MB，平常待命時 CPU 使用率為 0.0%。',
       feat_card6_title: '100% 離線隱私',
       feat_card6_desc: '完全不用連網，沒有埋任何追蹤碼，也不需要註冊帳號。所有資料只存在你自己的電腦上。',
 
@@ -357,7 +405,7 @@
       install_tag: '安裝方式',
       install_title: '三步驟直接開始使用。',
       install_step1_title: '1. 下載壓縮檔',
-      install_step1_desc: '從 GitHub Releases 下載 DailySutra.zip（最新版 v1.4.0）。',
+      install_step1_desc: '從 GitHub Releases 下載 DailySutra.zip（最新版 v1.5.0）。',
       install_step2_title: '2. 放進「應用程式」',
       install_step2_desc: '解壓縮後，把 DailySutra.app 拉到「應用程式」（/Applications）資料夾。',
       install_step3_title: '3. 點選單列圖示',
@@ -373,7 +421,7 @@
       faq_tag: '常見問題',
       faq_title: '你可能會想了解的事',
       faq_q1: 'App 收錄了哪些經文？',
-      faq_a1: '收錄鳩摩羅什大師譯本《金剛般若波羅蜜經》全部 32 分，以及玄奘大師譯本《般若波羅蜜多心經》切出的 10 個核心觀照。預設兩部合併輪播，卡片標題顯示「第 N 章」或「心經 · 第 N 段」。也可以在設定的「每日經典」選擇兩部皆選、金剛經或心經，只讀其中一部。',
+      faq_a1: '收錄鳩摩羅什大師譯本《金剛般若波羅蜜經》全部 32 分，以及玄奘大師譯本《般若波羅蜜多心經》切出的 10 個核心觀照。預設兩部合併輪播，卡片標題顯示「金剛經 · 第 N 章」或「心經 · 第 N 段」，中文模式亦會呈現品名。也可以在設定的「每日經典」選擇兩部皆選、金剛經或心經，只讀其中一部。',
       faq_q2: 'App 會收集個人資料或連上網路嗎？',
       faq_a2: '完全不會。Daily Sutra 是 100% 離線軟體，所有經文與程式都在本機內，不依賴任何外部伺服器，更沒有任何分析追蹤碼。',
       faq_q3: '每天更換經文的原理是什麼？',
@@ -482,7 +530,7 @@
     });
 
     document.getElementById('sim-next-day')?.addEventListener('click', () => {
-      currentVerseIndex = null;
+      if (currentVerseIndex !== null || !isPastLocalDay(simDate, new Date())) return;
       simDate.setDate(simDate.getDate() + 1);
       renderSimulator();
     });
@@ -622,7 +670,7 @@
         simDate.setDate(simDate.getDate() - 1);
         renderSimulator();
       } else if (e.key === 'ArrowRight') {
-        currentVerseIndex = null;
+        if (currentVerseIndex !== null || !isPastLocalDay(simDate, new Date())) return;
         simDate.setDate(simDate.getDate() + 1);
         renderSimulator();
       } else if (e.key === 't' || e.key === 'T') {

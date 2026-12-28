@@ -61,25 +61,25 @@ menu bar icon to open the panel; it closes on focus loss.
   weekday blessing when empty.
 
 The panel displays, per the selected language (中 | EN, persisted in
-`UserDefaults` key `AppLang`): the header, the verse (pull-quote with a
-"Paraphrase, AI-assisted" note in EN; classical line in 中), one unlabelled
-paragraph that merges the explanation and the reflective meaning, then a closing
-blessing line (from `blessing`/`blessingZh`, with `{weekday}` substituted). No
-emoji. The header is `<weekday> — Chapter <n>` (`<weekday> — 第<n>章`) for Diamond
-and `<weekday> — Heart Sutra · <n>` (`<weekday> — 心經 · 第<n>段`) for Heart. All of
-this text is built by `VerseText` in `SutraKit`.
+`UserDefaults` key `AppLang`): the header, the verse (pull-quote in EN with
+paraphrase/commentary credits in the Full Text colophon; classical line plus
+canonical `titleZh` 品名 in 中 for Diamond Sutra), one unlabelled paragraph
+that merges the explanation and the reflective meaning (joined without an ASCII
+space in 中), then a closing blessing line (from `blessing`/`blessingZh`, with
+`{weekday}` substituted). No emoji. The header shows `<weekday> — <citation>`
+for today (`<shortDate> — <citation>` when browsing past days, `Saved · <citation>`
+/ `收藏 · <citation>` for favorites), where citation is `Diamond Sutra · Chapter <n>`
+(`金剛經 · 第<n>章`) or `Heart Sutra · <n>` (`心經 · 第<n>段`). All of this text
+is built by `VerseText` in `SutraKit`.
 
-Prev/Next/Today nav,
-A−/A+ font scale (persisted in `FontScale`, 0.85–1.8), optional warm paper tint (persisted in `WarmPaperTheme`), window placement mode (persisted in `AttachToMenubar`, default true; custom origin in `CustomPanelOriginX`, `CustomPanelOriginY`, `HasCustomPanelOrigin`), copy with visual feedback, share as a PNG card (`ShareCard`, rendered on demand), and Quit.
-Keyboard shortcuts while the panel is key: ←/→ prev/next (ignored
-while a pane such as Settings is open), `T` today, `⌘,` settings, `Esc` close (closes
-the shortcuts overlay first if it is showing), `⌘C` copy the full formatted verse (defers to native selection-copy when text is
-selected). Letters go through `ShortcutKey.normalized`, so they work under Zhuyin and
+Prev/Next/Today nav (Next stops at today, matching the History calendar picker),
+A−/A+ font scale (persisted in `FontScale`, 0.85–1.8, combined with `@ScaledMetric`), optional warm paper tint (persisted in `WarmPaperTheme`), window placement mode (persisted in `AttachToMenubar`, default true, toggled in Settings or right-click menu; custom origin in `CustomPanelOriginX`, `CustomPanelOriginY`, `HasCustomPanelOrigin`), copy with `Copied`/`已複製` badge and VoiceOver announcement, share as a PNG card (`ShareCard` with lotus mark, rendered on demand), and Quit.
+Keyboard shortcuts while the panel is key: ←/→ prev/next (on `.verse` pane only; → stops at today), `T` today (ignored inside controls and shortcuts overlay), `⌘,` settings, `⌘Q` quit, `Esc` step back (`shortcutsOverlay` → non-`.verse` pane → close panel), `⌘C` copy the full formatted verse on `.verse`/`.fullText` (defers to native selection-copy when text is selected). Letters go through `ShortcutKey.normalized`, so they work under Zhuyin and
 Cangjie input too. `⌃⌥S` opens or closes the panel from any app when the user turns it on
 in Settings (`GlobalHotKey`, off by default; registered through Carbon, so it needs no
-Accessibility permission). Right-click the menu-bar icon for a context menu (Show Verse / Copy
-Today's Verse / Attach to Menu Bar / Snap to Menu Bar / Quit). The panel can either be
-anchored directly beneath the menu bar status item or freely dragged across the desktop,
+Accessibility permission). Right-click the menu-bar icon for a localized context menu (Show Verse / Copy
+Today's Verse / Attach to Menu Bar / Snap to Menu Bar / Quit). Pane navigation uses a single `ActivePane` enum (`verse`, `fullText`, `favorites`, `history`, `settings`); the footer controls appear only on `.verse`. The panel can either be
+anchored directly beneath the menu bar status item (using shared `anchoredFrame(for:)`, including the hidden-icon top-right fallback) or freely dragged across the desktop,
 and a pin toggle keeps it open across focus loss (`hidesOnDeactivate` is bound to `VerseViewModel.pinned`).
 The daily pick and weekday re-roll automatically at local midnight while the app
 stays open (a 60s day-rollover timer resets to today's verse).
@@ -115,7 +115,7 @@ diamond-sutra-bar/
 ├── scripts/make_icon.sh      # regenerate AppIcon.icns from dailySutra.png
 ├── scripts/make_menubar_icon.py  # derive MenubarIcon.png template from menubaricon.png
 ├── Sources/DailySutra/
-│   ├── SutraApp.swift       # @main App, AppLang, AppearanceChoice, Showing
+│   ├── SutraApp.swift       # @main App, AppLang, AppearanceChoice, Showing, ActivePane
 │   ├── AppDelegate.swift    # status item, resizable CardPanel, right-click menu, keyboard monitor
 │   ├── VerseViewModel.swift # app state and persisted settings
 │   ├── SutraView.swift      # all panel UI

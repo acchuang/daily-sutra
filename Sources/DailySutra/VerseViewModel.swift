@@ -19,14 +19,13 @@ final class VerseViewModel: ObservableObject {
     @Published var notifyEnabled: Bool
     @Published var notifyMinutes: Int       // minutes since local midnight
     @Published var favorites: Set<String>      // verse.id strings e.g. "diamond_1"
-    @Published var showFavorites = false
-    @Published var showHistory = false
-    @Published var showSettings = false
+    @Published var activePane: ActivePane = .verse
     @Published var showShortcuts = false
     @Published var pinned = false      // keep panel open across focus loss
     @Published var showOnboarding = false
     @Published var notifyDeniedAlert = false
     @Published var notifyBlocked = false    // reminder is on, but macOS will not deliver it
+    @Published var launchAtLoginError: String?
     @Published var copyFeedback = false
     @Published var warmPaper: Bool
     @Published var appearance: AppearanceChoice
@@ -39,6 +38,7 @@ final class VerseViewModel: ObservableObject {
     private static let kOnboarded = "OnboardingCompleted", kWarmPaper = "WarmPaperTheme", kAttach = "AttachToMenubar", kSutra = "SutraChoice", kAppearance = "AppearanceChoice", kHotKey = "GlobalHotKey"
     private static let defaultNotifyMinutes = 8 * 60
     private var rolloverTimer: Timer?
+    private var copyResetWorkItem: DispatchWorkItem?
     private var currentDay: Int = 0
 
     init(verses: [Verse]) {
@@ -171,6 +171,7 @@ final class VerseViewModel: ObservableObject {
         sutraChoice = c
         UserDefaults.standard.set(c.rawValue, forKey: Self.kSutra)
         showing = .day(Date())                        // the old date may not exist in the new pool
+        activePane = .verse
         if notifyEnabled { refreshNotifications() }   // queued verses came from the old pool
     }
 
@@ -213,35 +214,38 @@ final class VerseViewModel: ObservableObject {
         persistFavorites()
     }
 
+    func removeFavorite(_ v: Verse) {
+        favorites.remove(v.id)
+        persistFavorites()
+    }
+
     func toggleFavorites() {
-        showHistory = false
-        showSettings = false
-        showFavorites.toggle()
+        activePane = activePane == .favorites ? .verse : .favorites
     }
 
     func toggleHistory() {
-        showFavorites = false
-        showSettings = false
-        showHistory.toggle()
+        activePane = activePane == .history ? .verse : .history
     }
 
     func toggleSettings() {
-        showFavorites = false
-        showHistory = false
-        showSettings.toggle()
+        activePane = activePane == .settings ? .verse : .settings
+    }
+
+    func toggleFullText() {
+        activePane = activePane == .fullText ? .verse : .fullText
     }
 
     // Show a saved favorite directly — it belongs to no particular day.
     func show(_ v: Verse) {
         showing = .verse(v)
-        showFavorites = false
+        activePane = .verse
     }
 
     // Jump to the verse that would have shown on a given date — the daily
     // pick is a pure function of the date, so this needs no stored history.
     func jumpToDate(_ date: Date) {
         showing = .day(date)
-        showHistory = false
+        activePane = .verse
     }
 
     func verse(on date: Date) -> Verse? {
@@ -262,10 +266,12 @@ final class VerseViewModel: ObservableObject {
     func toggleLaunchAtLogin() {
         let svc = SMAppService.mainApp
         let enabling = !launchAtLogin
+        launchAtLoginError = nil
         do {
             if enabling { try svc.register() } else { try svc.unregister() }
         } catch {
             logger.error("login item change failed: \(error.localizedDescription)")
+            launchAtLoginError = error.localizedDescription
         }
         refreshLaunchAtLogin()
         // macOS holds the item until the user allows it; take them to the switch.
@@ -277,6 +283,7 @@ final class VerseViewModel: ObservableObject {
     /// Reflects the actual system state, which can also change in System Settings.
     func refreshLaunchAtLogin() {
         launchAtLogin = SMAppService.mainApp.status == .enabled
+        if launchAtLogin { launchAtLoginError = nil }
     }
 
     func bigger() { setScale(fontScale + 0.1) }
@@ -301,6 +308,19 @@ final class VerseViewModel: ObservableObject {
         return false
     }
 
+    var isShowingFavorite: Bool {
+        if case .verse = showing { return true }
+        return false
+    }
+
+    var canGoNext: Bool {
+        if case .day(let d) = showing {
+            let cal = Calendar.current
+            return cal.startOfDay(for: d) < cal.startOfDay(for: Date())
+        }
+        return false
+    }
+
     var current: Verse? {
         if case .verse(let v) = showing { return v }
         return verse(on: displayedDate)
@@ -310,29 +330,35 @@ final class VerseViewModel: ObservableObject {
 
     private func shiftDay(_ n: Int) {
         let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
         let base = cal.startOfDay(for: displayedDate)
-        showing = .day(cal.date(byAdding: .day, value: n, to: base) ?? base)
+        let target = cal.date(byAdding: .day, value: n, to: base) ?? base
+        showing = .day(min(target, today))
         closePanes()   // the footer buttons stay visible there; show the verse they move to
     }
 
     func prev() { shiftDay(-1) }
-    func next() { shiftDay(1) }
+    func next() {
+        guard canGoNext else { return }
+        shiftDay(1)
+    }
     func reset() {
         showing = .day(Date())
         closePanes()
     }
 
-    var isPaneOpen: Bool { showFavorites || showHistory || showSettings }
+    var isPaneOpen: Bool { activePane != .verse }
     private func closePanes() {
-        showFavorites = false
-        showHistory = false
-        showSettings = false
+        activePane = .verse
     }
     func togglePin() { pinned.toggle() }
 
     // MARK: - Derived display text
     var text: VerseText { VerseText(zh: lang == .zh) }
-    var headerTitle: String { text.title(current, on: displayedDate) }
+    var headerTitle: String {
+        text.headerTitle(current, on: displayedDate, isToday: isToday, isFavorite: isShowingFavorite)
+    }
+    var chapterTitle: String? { current.flatMap { text.chapterTitle($0) } }
     var blessing: String { text.blessing(current, on: displayedDate) }
 
     func copyFormatted() {
@@ -352,8 +378,19 @@ final class VerseViewModel: ObservableObject {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text.clipboard(v, on: date), forType: .string)
         copyFeedback = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { [weak self] in
+        NSAccessibility.post(
+            element: NSApp.keyWindow ?? NSApp as Any,
+            notification: .announcementRequested,
+            userInfo: [
+                .announcement: lang == .zh ? "已複製經文" : "Verse copied",
+                .priority: NSAccessibilityPriorityLevel.high.rawValue
+            ]
+        )
+        copyResetWorkItem?.cancel()
+        let work = DispatchWorkItem { [weak self] in
             self?.copyFeedback = false
         }
+        copyResetWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8, execute: work)
     }
 }
