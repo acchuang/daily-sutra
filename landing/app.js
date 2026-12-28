@@ -16,11 +16,60 @@
   let simDate = new Date();
   let simWarmPaper = true;
   let simFullTextOpen = false;
-  let simPinned = false;
+  let simPanelOpen = true;
   let simLens = localStorage.getItem('daily_sutra_lens') || 'everyday';
   let currentVerseIndex = null; // if set manually, overrides date
 
   const verses = window.SUTRA_VERSES || [];
+
+  function getPresetIndex(preset) {
+    if (preset === 'ch1') return 0;
+    if (preset === 'ch2') return 1;
+    if (preset === 'ch4') return 3;
+    if (preset === 'ch26') return 25;
+    if (preset === 'heart') {
+      // Heart Sutra #2 ("色不異空，空不異色；色即是空，空即是色")
+      const heartIdx = verses.findIndex(v => v.sutra === 'heart' && v.index === 2);
+      const fallbackIdx = verses.findIndex(v => v.sutra === 'heart');
+      return heartIdx >= 0 ? heartIdx : (fallbackIdx >= 0 ? fallbackIdx : 32);
+    }
+    return null;
+  }
+
+  function setSimPanelOpen(open) {
+    simPanelOpen = open;
+    const panel = document.getElementById('sutra-panel');
+    const toggleBtn = document.getElementById('sim-menubar-toggle');
+    const reopenHint = document.getElementById('sim-reopen-hint');
+    panel?.classList.toggle('is-closed', !open);
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('active', open);
+      toggleBtn.setAttribute('aria-expanded', String(open));
+    }
+    if (reopenHint) {
+      reopenHint.hidden = open;
+    }
+  }
+
+  function updateSimClock() {
+    const el = document.getElementById('sim-clock-time');
+    if (!el) return;
+    const now = new Date();
+    if (currentLang === 'zh') {
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      el.textContent = `${h}:${m}`;
+    } else {
+      el.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    }
+  }
+
+  function isSimulatorInView() {
+    const section = document.getElementById('simulator');
+    if (!section) return false;
+    const rect = section.getBoundingClientRect();
+    return rect.bottom > 80 && rect.top < window.innerHeight - 80;
+  }
 
   // --- Deterministic cycle-shuffle pick (mirrors Swift DailyPick) ---
   function cycleOrder(cycle, count) {
@@ -107,7 +156,7 @@
     if (!verse) return isToday ? formatWeekday(date, lang) : formatShortDate(date, lang);
     const citation = formatCitation(verse, lang);
     if (isPreset) {
-      return lang === 'zh' ? `收藏 · ${citation}` : `Saved · ${citation}`;
+      return citation;
     }
     if (isToday) {
       return `${formatWeekday(date, lang)} — ${citation}`;
@@ -122,37 +171,34 @@
 
     const panel = document.getElementById('sutra-panel');
     const titleEl = document.getElementById('sim-panel-title');
-    const dayTagEl = document.getElementById('sim-panel-day-tag');
     const quoteEl = document.getElementById('sim-quote-text');
     const explBox = document.getElementById('sim-explanation-box');
-    const blessingBox = document.getElementById('sim-blessing-box');
     const blessingText = document.getElementById('sim-blessing-text');
+    const fullTextBtn = document.getElementById('sim-full-text-toggle');
     const fullTextToggle = document.getElementById('sim-full-text-btn-text');
     const fullTextContent = document.getElementById('sim-full-text-content');
-
-    // Warm Paper toggle styling
-    if (simWarmPaper) {
-      panel.classList.add('warm-paper');
-    } else {
-      panel.classList.remove('warm-paper');
-    }
-    document.getElementById('sim-warm-paper-toggle')?.classList.toggle('active', simWarmPaper);
-
-    syncPresetHighlight();
 
     const isZh = (currentLang === 'zh');
     const isPreset = (currentVerseIndex !== null);
     const weekdayStr = formatWeekday(simDate, currentLang);
 
+    // Warm Paper & language styling
+    panel.classList.toggle('warm-paper', simWarmPaper);
+    panel.classList.toggle('lang-zh', isZh);
+    const warmBtn = document.getElementById('sim-warm-paper-toggle');
+    if (warmBtn) {
+      warmBtn.classList.toggle('active', simWarmPaper);
+      warmBtn.setAttribute('aria-pressed', String(simWarmPaper));
+    }
+
+    syncPresetHighlight();
+
     // Title matches native macOS app header
     titleEl.textContent = formatDateHeading(simDate, verse, currentLang, isPreset);
-    if (dayTagEl) {
-      dayTagEl.style.display = 'none';
-    }
 
     const nextBtn = document.getElementById('sim-next-day');
     if (nextBtn) {
-      nextBtn.disabled = isPreset || !isPastLocalDay(simDate, new Date());
+      nextBtn.disabled = !isPreset && !isPastLocalDay(simDate, new Date());
     }
 
     // In-card language toggle pill
@@ -184,41 +230,118 @@
     explBox.textContent = combined;
 
     document.querySelectorAll('[data-lens-choice]').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-lens-choice') === simLens);
+      const active = btn.getAttribute('data-lens-choice') === simLens;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-checked', String(active));
     });
 
     // Blessing
     const rawBlessing = isZh ? verse.blessingZh : verse.blessing;
-    let renderedBlessing = rawBlessing
+    const renderedBlessing = rawBlessing
       ? rawBlessing.replace(/\{weekday\}/g, weekdayStr)
       : (isZh ? `願你${weekdayStr}輕安。` : `May your ${weekdayStr} be light.`);
-
     blessingText.textContent = renderedBlessing;
 
-    // Full Text
+    // Full Text (safe DOM rendering + Heart Sutra active-line highlight)
     fullTextToggle.textContent = isZh ? '完整經文' : 'Full Classical Text';
+    if (fullTextBtn) {
+      fullTextBtn.setAttribute('aria-expanded', String(simFullTextOpen));
+    }
+
     const credit = isZh ? verse.sourceZh : verse.sourceEn;
     const note = isZh
       ? '解說視角（日常／禪宗／義理）與祝福：參考諸家傳統重新撰寫，AI 輔助、作者審閱（非直接引文）'
       : 'Commentary lenses (Everyday, Zen, Scholarly) and blessings: original reflections informed by those traditions, AI-assisted and author-reviewed (not direct quotations)';
-    fullTextContent.textContent = (isZh
-      ? `${verse.titleZh}\n\n${verse.zh}`
-      : `${verse.titleEn}\n\n${verse.en}`) + `\n\n${[credit, note].filter(Boolean).join('\n')}`;
 
-    if (simFullTextOpen) {
-      fullTextContent.classList.add('open');
+    const nodes = [];
+    const headerText = isZh ? `${verse.titleZh}\n\n` : `${verse.titleEn}\n\n`;
+    nodes.push(document.createTextNode(headerText));
+
+    if (isZh && verse.sutra === 'heart' && verse.verseZh && verse.zh) {
+      let needle = verse.verseZh;
+      let matchIdx = verse.zh.indexOf(needle);
+      if (matchIdx === -1) {
+        // Handle trailing punctuation variance (e.g., Heart #5 ends with 。 while full text continues with ；)
+        needle = verse.verseZh.replace(/[。；！？]$/, '');
+        matchIdx = needle ? verse.zh.indexOf(needle) : -1;
+      }
+      if (matchIdx !== -1) {
+        if (matchIdx > 0) {
+          nodes.push(document.createTextNode(verse.zh.slice(0, matchIdx)));
+        }
+        const mark = document.createElement('mark');
+        mark.className = 'full-text-highlight';
+        mark.textContent = verse.zh.slice(matchIdx, matchIdx + needle.length);
+        nodes.push(mark);
+        const tail = verse.zh.slice(matchIdx + needle.length);
+        if (tail) {
+          nodes.push(document.createTextNode(tail));
+        }
+      } else {
+        nodes.push(document.createTextNode(verse.zh));
+      }
     } else {
-      fullTextContent.classList.remove('open');
+      nodes.push(document.createTextNode(isZh ? verse.zh : verse.en));
     }
+
+    const colophon = document.createElement('div');
+    colophon.className = 'full-text-colophon';
+    colophon.textContent = [credit, note].filter(Boolean).join('\n');
+    nodes.push(colophon);
+    fullTextContent.replaceChildren(...nodes);
+
+    fullTextContent.classList.toggle('open', simFullTextOpen);
   }
 
   function syncPresetHighlight() {
-    if (currentVerseIndex !== null) return;
-    const isToday = isSameLocalDay(simDate, new Date());
+    const isToday = currentVerseIndex === null && isSameLocalDay(simDate, new Date());
     document.querySelectorAll('[data-preset]').forEach(btn => {
-      const isTodayChip = btn.getAttribute('data-preset') === 'today';
-      btn.classList.toggle('active', isToday && isTodayChip);
+      const preset = btn.getAttribute('data-preset');
+      if (preset === 'today') {
+        btn.classList.toggle('active', isToday);
+      } else {
+        const targetIdx = getPresetIndex(preset);
+        btn.classList.toggle('active', currentVerseIndex !== null && targetIdx === currentVerseIndex);
+      }
     });
+  }
+
+  function updateSimulatorAccessibility(lang) {
+    const isZh = (lang === 'zh');
+    const setAttrs = (id, title, ariaLabel) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (title !== undefined) el.setAttribute('title', title);
+      if (ariaLabel !== undefined) el.setAttribute('aria-label', ariaLabel);
+    };
+    setAttrs('sim-menubar-toggle',
+      isZh ? '開啟或收起 Daily Sutra 視窗' : 'Toggle Daily Sutra panel',
+      isZh ? '開啟或收起 Daily Sutra 視窗' : 'Toggle Daily Sutra panel');
+    setAttrs('sim-lang-toggle',
+      isZh ? '切換為英文（EN）' : 'Switch to Traditional Chinese (中)',
+      isZh ? '切換卡片語言為英文' : 'Switch card language to Traditional Chinese');
+    setAttrs('sim-warm-paper-toggle',
+      isZh ? '切換宣紙色溫' : 'Toggle Warm Paper Tint',
+      isZh ? '切換宣紙色溫' : 'Toggle Warm Paper Tint');
+    setAttrs('sim-prev-day',
+      isZh ? '前一日（←）' : 'Previous Day (←)',
+      isZh ? '前一日' : 'Previous Day');
+    setAttrs('sim-today-btn',
+      isZh ? '回到今日（T）' : 'Return to Today (T)');
+    setAttrs('sim-next-day',
+      isZh ? '後一日（→）' : 'Next Day (→)',
+      isZh ? '後一日' : 'Next Day');
+    setAttrs('sim-copy-btn',
+      isZh ? '複製格式化偈頌（⌘C）' : 'Copy Formatted Verse (⌘C)');
+
+    const lensGroup = document.querySelector('.sim-lens-group');
+    if (lensGroup) {
+      lensGroup.setAttribute('aria-label', isZh ? '解說視角' : 'Commentary perspective');
+    }
+    const panel = document.getElementById('sutra-panel');
+    if (panel) {
+      panel.setAttribute('aria-label', isZh ? 'Daily Sutra 晨讀卡片' : 'Daily Sutra Floating Card');
+    }
   }
 
   // --- Copy Formatted Verse ---
@@ -276,6 +399,7 @@
       sim_label: 'Interactive macOS Card Simulator',
       sim_heading: 'Experience the morning contemplation ritual right now',
       sim_today_btn: 'Today',
+      sim_reopen_hint: 'Click the lotus icon in the menu bar to open Daily Sutra',
       sim_keyboard_label: 'Keyboard:',
       sim_warm_paper_btn: 'Warm Paper',
       sim_copy_btn: 'Copy Verse (⌘C)',
@@ -398,6 +522,7 @@
       sim_label: 'macOS 選單列互動模擬器',
       sim_heading: '現在就能直接體驗早晨的閱讀卡片',
       sim_today_btn: '今日',
+      sim_reopen_hint: '點選選單列的蓮花圖示開啟 Daily Sutra',
       sim_keyboard_label: '快捷鍵：',
       sim_warm_paper_btn: '宣紙色溫',
       sim_copy_btn: '複製偈頌（⌘C）',
@@ -528,6 +653,8 @@
       }
     });
 
+    updateSimulatorAccessibility(lang);
+    updateSimClock();
     renderSimulator();
 
     // Sync showcase view to match language
@@ -585,18 +712,38 @@
       });
     }
 
-    // Simulator Date Navigation
-    document.getElementById('sim-prev-day')?.addEventListener('click', () => {
-      currentVerseIndex = null;
-      simDate.setDate(simDate.getDate() - 1);
-      renderSimulator();
+    // Mock menu bar lotus icon toggle (matches native app open/close)
+    document.getElementById('sim-menubar-toggle')?.addEventListener('click', () => {
+      setSimPanelOpen(!simPanelOpen);
     });
 
-    document.getElementById('sim-next-day')?.addEventListener('click', () => {
-      if (currentVerseIndex !== null || !isPastLocalDay(simDate, new Date())) return;
-      simDate.setDate(simDate.getDate() + 1);
-      renderSimulator();
+    document.getElementById('sim-reopen-hint')?.addEventListener('click', () => {
+      setSimPanelOpen(true);
     });
+
+    // Simulator Date / Preset Navigation
+    const stepPrev = () => {
+      if (currentVerseIndex !== null && verses.length) {
+        currentVerseIndex = (currentVerseIndex - 1 + verses.length) % verses.length;
+      } else {
+        simDate.setDate(simDate.getDate() - 1);
+      }
+      renderSimulator();
+    };
+
+    const stepNext = () => {
+      if (currentVerseIndex !== null && verses.length) {
+        currentVerseIndex = (currentVerseIndex + 1) % verses.length;
+      } else if (isPastLocalDay(simDate, new Date())) {
+        simDate.setDate(simDate.getDate() + 1);
+      } else {
+        return;
+      }
+      renderSimulator();
+    };
+
+    document.getElementById('sim-prev-day')?.addEventListener('click', stepPrev);
+    document.getElementById('sim-next-day')?.addEventListener('click', stepNext);
 
     document.getElementById('sim-today-btn')?.addEventListener('click', () => {
       currentVerseIndex = null;
@@ -631,27 +778,14 @@
     // Simulator Presets
     document.querySelectorAll('[data-preset]').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
         const preset = btn.getAttribute('data-preset');
         if (preset === 'today') {
           currentVerseIndex = null;
           simDate = new Date();
-        } else if (preset === 'ch1') {
-          currentVerseIndex = 0; // Diamond Ch 1
-        } else if (preset === 'ch2') {
-          currentVerseIndex = 1; // Diamond Ch 2
-        } else if (preset === 'ch4') {
-          currentVerseIndex = 3; // Diamond Ch 4
-        } else if (preset === 'ch26') {
-          currentVerseIndex = 25; // Diamond Ch 26
-        } else if (preset === 'heart') {
-          // Heart Sutra #2 ("色不異空，空不異色；色即是空，空即是色")
-          const heartIdx = verses.findIndex(v => v.sutra === 'heart' && v.index === 2);
-          const fallbackIdx = verses.findIndex(v => v.sutra === 'heart');
-          currentVerseIndex = heartIdx >= 0 ? heartIdx : (fallbackIdx >= 0 ? fallbackIdx : 32);
+        } else {
+          currentVerseIndex = getPresetIndex(preset);
         }
+        setSimPanelOpen(true);
         renderSimulator();
       });
     });
@@ -737,29 +871,48 @@
       });
     });
 
-    // Global Keyboard Shortcuts
+    // Scoped Simulator Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      const target = e.target;
+      if (target && (
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable
+      )) return;
+
+      if (!simPanelOpen || !isSimulatorInView()) return;
+
+      const activeEl = document.activeElement;
+      const inTabOrRadio = activeEl && (
+        activeEl.matches('button[role="tab"], button[role="radio"]') ||
+        (activeEl !== document.body && activeEl.closest && !activeEl.closest('#simulator'))
+      );
 
       if (e.key === 'ArrowLeft') {
-        currentVerseIndex = null;
-        simDate.setDate(simDate.getDate() - 1);
-        renderSimulator();
+        if (inTabOrRadio) return;
+        stepPrev();
       } else if (e.key === 'ArrowRight') {
-        if (currentVerseIndex !== null || !isPastLocalDay(simDate, new Date())) return;
-        simDate.setDate(simDate.getDate() + 1);
-        renderSimulator();
+        if (inTabOrRadio) return;
+        stepNext();
       } else if (e.key === 't' || e.key === 'T') {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
         currentVerseIndex = null;
         simDate = new Date();
         renderSimulator();
-      } else if ((e.metaKey || e.ctrlKey) && e.key === 'c') {
-        // If no text is selected on page, copy simulator verse
-        if (!window.getSelection().toString()) {
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'c') {
+        const hasSelection = window.getSelection && window.getSelection().toString();
+        const focusedInSimOrBody = !activeEl || activeEl === document.body || (activeEl.closest && activeEl.closest('#simulator'));
+        if (!hasSelection && focusedInSimOrBody) {
+          e.preventDefault();
           copySimulatorVerse();
         }
       }
     });
+
+    // Live menu bar clock
+    updateSimClock();
+    setInterval(updateSimClock, 30000);
 
     // Listen to OS theme changes if theme is auto
     if (window.matchMedia) {

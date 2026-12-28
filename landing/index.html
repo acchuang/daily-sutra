@@ -156,18 +156,18 @@
           <div class="mock-menu-left">
             <span class="mock-apple-logo"></span>
             <span class="mock-menu-item active">Daily Sutra</span>
-            <span class="mock-menu-item">File</span>
-            <span class="mock-menu-item">Edit</span>
-            <span class="mock-menu-item">View</span>
-            <span class="mock-menu-item">Window</span>
+            <span class="mock-menu-item mock-menu-secondary">File</span>
+            <span class="mock-menu-item mock-menu-secondary">Edit</span>
+            <span class="mock-menu-item mock-menu-secondary">View</span>
+            <span class="mock-menu-item mock-menu-secondary">Window</span>
           </div>
           <div class="mock-menu-right">
             <!-- Simulated menu bar items -->
-            <span>100%</span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+            <span class="mock-status-secondary">100%</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
             <!-- The Daily Sutra Status Item -->
-            <div class="mock-sutra-status-item active" title="Daily Sutra Menu Bar Icon">
-              <svg width="14" height="14" viewBox="0 0 18 18" fill="currentColor">
+            <button type="button" id="sim-menubar-toggle" class="mock-sutra-status-item active" aria-expanded="true" aria-controls="sutra-panel" aria-label="Toggle Daily Sutra panel" title="Toggle Daily Sutra panel">
+              <svg width="14" height="14" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
                 <ellipse cx="9" cy="2.5" rx="1.8" ry="2.2"/>
                 <ellipse cx="13" cy="4" rx="1.8" ry="2.2" transform="rotate(60 13 4)"/>
                 <ellipse cx="13" cy="14" rx="1.8" ry="2.2" transform="rotate(120 13 14)"/>
@@ -176,19 +176,22 @@
                 <ellipse cx="5" cy="4" rx="1.8" ry="2.2" transform="rotate(-60 5 4)"/>
                 <circle cx="9" cy="9" r="1.5"/>
               </svg>
-            </div>
+            </button>
             <span id="sim-clock-time">08:00 AM</span>
           </div>
         </div>
 
         <!-- Desktop backdrop with floating Sutra Panel Card -->
         <div class="mock-desktop-canvas">
+          <button type="button" id="sim-reopen-hint" class="sim-reopen-hint" hidden data-i18n="sim_reopen_hint">
+            Click the lotus icon in the menu bar to open Daily Sutra
+          </button>
           <div id="sutra-panel" class="sutra-panel-card warm-paper" role="region" aria-label="Daily Sutra Floating Card">
             
             <!-- Panel Header -->
             <div class="panel-header">
               <div class="panel-header-left">
-                <svg class="panel-header-icon" width="16" height="16" viewBox="0 0 18 18" fill="currentColor">
+                <svg class="panel-header-icon" width="16" height="16" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
                   <ellipse cx="9" cy="2.5" rx="1.8" ry="2.2"/>
                   <ellipse cx="13" cy="4" rx="1.8" ry="2.2" transform="rotate(60 13 4)"/>
                   <ellipse cx="13" cy="14" rx="1.8" ry="2.2" transform="rotate(120 13 14)"/>
@@ -200,10 +203,15 @@
                 <span id="sim-panel-title" class="panel-title">Friday — Diamond Sutra · Chapter 1</span>
               </div>
               <div class="panel-header-actions">
-                <button id="sim-lang-toggle" class="panel-pill-btn" title="Toggle Language (中 / EN)">中</button>
+                <button type="button" id="sim-lang-toggle" class="panel-pill-btn" title="Toggle Language (中 / EN)">中</button>
                 <!-- Warm paper toggle -->
-                <button id="sim-warm-paper-toggle" class="panel-icon-btn active" title="Toggle Warm Paper / 宣紙 Mode">
-                  📜
+                <button type="button" id="sim-warm-paper-toggle" class="panel-icon-btn active" aria-pressed="true" aria-label="Toggle Warm Paper Tint" title="Toggle Warm Paper Tint">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="8" y1="13" x2="16" y2="13"></line>
+                    <line x1="8" y1="17" x2="13" y2="17"></line>
+                  </svg>
                 </button>
               </div>
             </div>
@@ -211,9 +219,9 @@
             <!-- Navigation Row -->
             <div class="panel-nav-row">
               <div class="panel-nav-left">
-                <button id="sim-prev-day" class="panel-nav-btn" title="Previous Day (←)">←</button>
-                <button id="sim-today-btn" class="panel-nav-btn" title="Return to Today (T)" data-i18n="sim_today_btn">Today</button>
-                <button id="sim-next-day" class="panel-nav-btn" title="Next Day (→)">→</button>
+                <button type="button" id="sim-prev-day" class="panel-nav-btn" title="Previous Day (←)">←</button>
+                <button type="button" id="sim-today-btn" class="panel-nav-btn" title="Return to Today (T)" data-i18n="sim_today_btn">Today</button>
+                <button type="button" id="sim-next-day" class="panel-nav-btn" title="Next Day (→)">→</button>
               </div>
               <div class="feature-shortcut-pill">
                 <span data-i18n="sim_keyboard_label">Keyboard:</span>
@@ -244,14 +252,14 @@
               <!-- Collapsible Classical Text Drawer -->
               <div class="full-text-drawer">
                 <div class="drawer-action-row">
-                  <button id="sim-full-text-toggle" class="full-text-toggle">
+                  <button type="button" id="sim-full-text-toggle" class="full-text-toggle" aria-expanded="false" aria-controls="sim-full-text-content">
                     <span id="sim-full-text-btn-text">Full Classical Text</span>
-                    <span>▾</span>
+                    <span class="drawer-chevron" aria-hidden="true">▾</span>
                   </button>
                   <div class="sim-lens-group" role="radiogroup" aria-label="Commentary perspective">
-                    <button class="sim-lens-btn active" data-lens-choice="everyday" data-i18n="lens_everyday">Everyday</button>
-                    <button class="sim-lens-btn" data-lens-choice="zen" data-i18n="lens_zen">Zen</button>
-                    <button class="sim-lens-btn" data-lens-choice="scholarly" data-i18n="lens_scholarly">Scholarly</button>
+                    <button type="button" class="sim-lens-btn active" role="radio" aria-checked="true" data-lens-choice="everyday" data-i18n="lens_everyday">Everyday</button>
+                    <button type="button" class="sim-lens-btn" role="radio" aria-checked="false" data-lens-choice="zen" data-i18n="lens_zen">Zen</button>
+                    <button type="button" class="sim-lens-btn" role="radio" aria-checked="false" data-lens-choice="scholarly" data-i18n="lens_scholarly">Scholarly</button>
                   </div>
                 </div>
                 <div id="sim-full-text-content" class="full-text-content"></div>
@@ -260,11 +268,11 @@
 
             <!-- Panel Footer -->
             <div class="panel-footer">
-              <button id="sim-copy-btn" class="btn btn-secondary btn-sm" title="Copy Formatted Verse (⌘C)">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <button type="button" id="sim-copy-btn" class="btn btn-secondary btn-sm" title="Copy Formatted Verse (⌘C)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                 <span data-i18n="sim_copy_btn">Copy Verse (⌘C)</span>
               </button>
-              <span id="sim-copy-feedback" class="copy-feedback-msg">✓ Copied</span>
+              <span id="sim-copy-feedback" class="copy-feedback-msg" role="status" aria-live="polite">✓ Copied</span>
             </div>
 
           </div>
@@ -272,12 +280,12 @@
 
         <!-- Presets quick navigation -->
         <div class="simulator-presets">
-          <button class="preset-chip active" data-preset="today" data-i18n="preset_today">Today's Verse</button>
-          <button class="preset-chip" data-preset="ch1" data-i18n="preset_ch1">Ch. 1: The Ordinary Meal</button>
-          <button class="preset-chip" data-preset="ch2" data-i18n="preset_ch2">Ch. 2: How Should the Mind Abide?</button>
-          <button class="preset-chip" data-preset="ch4" data-i18n="preset_ch4">Ch. 4: Giving Without Attachment</button>
-          <button class="preset-chip" data-preset="ch26" data-i18n="preset_ch26">Ch. 26: Beyond Form & Sound</button>
-          <button class="preset-chip" data-preset="heart" data-i18n="preset_heart">Heart Sutra: Form & Emptiness</button>
+          <button type="button" class="preset-chip active" data-preset="today" data-i18n="preset_today">Today's Verse</button>
+          <button type="button" class="preset-chip" data-preset="ch1" data-i18n="preset_ch1">Ch. 1: The Ordinary Meal</button>
+          <button type="button" class="preset-chip" data-preset="ch2" data-i18n="preset_ch2">Ch. 2: How Should the Mind Abide?</button>
+          <button type="button" class="preset-chip" data-preset="ch4" data-i18n="preset_ch4">Ch. 4: Giving Without Attachment</button>
+          <button type="button" class="preset-chip" data-preset="ch26" data-i18n="preset_ch26">Ch. 26: Beyond Form & Sound</button>
+          <button type="button" class="preset-chip" data-preset="heart" data-i18n="preset_heart">Heart Sutra: Form & Emptiness</button>
         </div>
 
         <p class="simulator-note" data-i18n="sim_note">
