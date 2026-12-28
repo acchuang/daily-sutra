@@ -16,11 +16,11 @@
   
   --color-text-primary: #141413;
   --color-text-secondary: #5e5d59;
-  --color-text-tertiary: #87867f;
+  --color-text-tertiary: #63625c;
   --color-text-inverse: #faf9f5;
 
-  --color-terracotta: #c96442;
-  --color-terracotta-hover: #b55333;
+  --color-terracotta: #b25130;
+  --color-terracotta-hover: #984326;
   --color-coral: #d97757;
   --color-gold: #b8860b;
   --color-gold-soft: #d4a574;
@@ -67,7 +67,7 @@
   
   --color-text-primary: #f5f4ed;
   --color-text-secondary: #b0aea5;
-  --color-text-tertiary: #87867f;
+  --color-text-tertiary: #a09e95;
   --color-text-inverse: #141413;
 
   --color-terracotta: #d97757;
@@ -276,7 +276,12 @@ button {
 .btn-primary {
   background-color: var(--color-terracotta);
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(201, 100, 66, 0.28);
+  box-shadow: 0 2px 8px rgba(178, 81, 48, 0.28);
+}
+
+[data-theme="dark"] .btn-primary {
+  background-color: #b25130;
+  color: #ffffff;
 }
 
 .btn-primary:hover {
@@ -1104,9 +1109,9 @@ kbd {
 
 .gatekeeper-callout {
   margin-top: 20px;
-  background-color: rgba(201, 100, 66, 0.07);
-  border-left: 3px solid var(--color-terracotta);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background-color: rgba(178, 81, 48, 0.06);
+  border: 1px solid rgba(178, 81, 48, 0.24);
+  border-radius: var(--radius-md);
   padding: 14px 16px;
   font-size: 0.86rem;
   line-height: 1.55;
