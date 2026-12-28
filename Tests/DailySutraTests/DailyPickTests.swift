@@ -139,6 +139,12 @@ final class DailyPickTests: XCTestCase {
             if verse.sutra == "heart" {
                 XCTAssertNotEqual(verse.explZh, verse.verseZh, "Heart Sutra explZh should paraphrase, not repeat verseZh: \(verse.id)")
             }
+            XCTAssertFalse(verse.blessing.isEmpty, "English blessing cannot be empty: \(verse.id)")
+            XCTAssertFalse(verse.blessingZh.isEmpty, "Chinese blessing cannot be empty: \(verse.id)")
+            XCTAssertTrue(verse.blessing.contains("{weekday}"), "English blessing missing {weekday}: \(verse.id)")
+            XCTAssertTrue(verse.blessingZh.contains("{weekday}"), "Chinese blessing missing {weekday}: \(verse.id)")
+            XCTAssertFalse(verse.explZh.contains("——") || verse.meaningZh.contains("——") || verse.blessingZh.contains("——"),
+                           "Authored zh-TW text must not use em-dash pairs (——): \(verse.id)")
             let p = verse.perspectives
             XCTAssertNotNil(p, "Missing perspectives dict: \(verse.id)")
             for lensKey in ["zen", "scholarly"] {
@@ -148,6 +154,8 @@ final class DailyPickTests: XCTestCase {
                 XCTAssertFalse(entry?.explZh.isEmpty ?? true, "Empty \(lensKey) explZh: \(verse.id)")
                 XCTAssertFalse(entry?.meaning.isEmpty ?? true, "Empty \(lensKey) meaning: \(verse.id)")
                 XCTAssertFalse(entry?.meaningZh.isEmpty ?? true, "Empty \(lensKey) meaningZh: \(verse.id)")
+                XCTAssertFalse((entry?.explZh.contains("——") ?? false) || (entry?.meaningZh.contains("——") ?? false),
+                               "\(lensKey) zh-TW text must not use em-dash pairs (——): \(verse.id)")
                 XCTAssertNotEqual(entry?.explEn, verse.explEn, "\(lensKey) explEn duplicates everyday: \(verse.id)")
                 XCTAssertNotEqual(entry?.explZh, verse.explZh, "\(lensKey) explZh duplicates everyday: \(verse.id)")
             }
