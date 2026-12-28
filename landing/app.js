@@ -136,6 +136,9 @@
     } else {
       panel.classList.remove('warm-paper');
     }
+    document.getElementById('sim-warm-paper-toggle')?.classList.toggle('active', simWarmPaper);
+
+    syncPresetHighlight();
 
     const isZh = (currentLang === 'zh');
     const isPreset = (currentVerseIndex !== null);
@@ -209,6 +212,15 @@
     }
   }
 
+  function syncPresetHighlight() {
+    if (currentVerseIndex !== null) return;
+    const isToday = isSameLocalDay(simDate, new Date());
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      const isTodayChip = btn.getAttribute('data-preset') === 'today';
+      btn.classList.toggle('active', isToday && isTodayChip);
+    });
+  }
+
   // --- Copy Formatted Verse ---
   function copySimulatorVerse() {
     const verse = getActiveVerse();
@@ -254,16 +266,17 @@
       download_btn: 'Download v1.6.1',
       eyebrow_text: 'A Contemplative macOS Companion · Open Source & 100% Offline',
       hero_title: 'Quiet wisdom for your morning desk.',
-      hero_sub: 'One passage each day from the Diamond Sutra, the Heart Sutra, or both, floating quietly in your menu bar. A fixed daily pick, classical Chinese text, plain-language reflections, and zero digital noise.',
+      hero_sub: 'One passage each day from the Diamond Sutra, the Heart Sutra, or both, floating quietly in your menu bar. A fixed daily pick, classical Chinese text, selectable Everyday, Zen, or Scholarly commentary, and zero digital noise.',
       hero_cta_download: 'Download for macOS (Free)',
       hero_cta_simulator: 'Try Live Simulator ↓',
       hero_meta_os: 'macOS 14 Sonoma or later',
       hero_meta_arch: 'Apple Silicon only',
-      hero_meta_size: '1.9 MB · Zero Telemetry',
+      hero_meta_size: '2.0 MB · Zero Telemetry',
 
       sim_label: 'Interactive macOS Card Simulator',
       sim_heading: 'Experience the morning contemplation ritual right now',
       sim_today_btn: 'Today',
+      sim_keyboard_label: 'Keyboard:',
       sim_warm_paper_btn: 'Warm Paper',
       sim_copy_btn: 'Copy Verse (⌘C)',
       lens_everyday: 'Everyday',
@@ -273,37 +286,42 @@
 
       preset_today: "Today's Verse",
       preset_ch1: "Ch. 1: The Ordinary Meal",
-      preset_ch2: "Ch. 2: Bodhisattva Vow",
+      preset_ch2: "Ch. 2: How Should the Mind Abide?",
       preset_ch4: "Ch. 4: Giving Without Attachment",
-      preset_ch26: "Ch. 26: The Window of Form",
+      preset_ch26: "Ch. 26: Beyond Form & Sound",
       preset_heart: "Heart Sutra: Form & Emptiness",
 
       phil_tag: 'The Anti-Algorithm Manifesto',
       phil_title: 'Designed to ground your attention, not capture it.',
-      phil_sub: 'Most software fights for your dopamine. Daily Sutra is a digital shrine: calm, quiet, predictable, and gone the moment you click away.',
+      phil_sub: 'Most software fights for your dopamine. Daily Sutra is a digital shrine: calm, quiet, predictable, no notifications unless you turn them on, and gone the moment you click away.',
       phil_card1_title: 'Deterministic Calendar Math',
       phil_card1_desc: 'No AI recommendations, no feeds, and no engagement tracking. A date-seeded shuffle picks the verse for each day, so every verse appears once per cycle (42 days with both sutras). Within an app version, the same calendar date always gives the same verse, anywhere, and tomorrow brings the next with gentle inevitability.',
       phil_card2_title: '42 Sacred Contemplations',
       phil_card2_desc: 'Curated from the 32 chapters of the Diamond Sutra and 10 contemplative movements of the Heart Sutra. Read both in one pool, or choose Diamond only or Heart only in Settings.',
       phil_card3_title: 'Bilingual Parallel Dignity',
-      phil_card3_desc: 'Authentic 5th-century Kumārajīva (鳩摩羅什) classical Chinese and Xuanzang (玄奘) Heart Sutra text, accompanied by contemporary English paraphrases, plain-language explanations, and reflective commentary. Source credits and commentary notes sit at the foot of every Full Text view.',
+      phil_card3_desc: 'Authentic 5th-century Kumārajīva (鳩摩羅什) classical Chinese and Xuanzang (玄奘) Heart Sutra text, paired with contemporary English paraphrases and three commentary lenses (Everyday, Zen, and Scholarly perspectives). Source credits and commentary notes sit at the foot of every Full Text view.',
       phil_card4_title: 'Warm Paper Reading Ambience',
       phil_card4_desc: 'Inspired by traditional Xuan paper (宣紙淡墨). Switch seamlessly between modern glass and soothing warm paper tint to soothe your eyes during early dawn or late evening reflections.',
 
       feat_tag: 'Built for macOS Craft',
       feat_title: 'Lightweight, respectful, and native.',
       feat_card1_title: 'Dockable or Freely Floating',
-      feat_card1_desc: 'Snap directly beneath your menu bar icon with screen-edge safety margins, or drag freely across multiple desktop monitors. Origin coordinates persist seamlessly across restarts.',
+      feat_card1_desc: 'Snap directly beneath your menu bar icon with screen-edge safety margins, or drag freely across multiple desktop monitors. Origin coordinates persist across restarts. Toggle the panel from any app with optional ⌃⌥S.',
+      feat_pill_1: 'In Settings & right-click menu · ⌃⌥S',
       feat_card2_title: 'Pin Floating Panel',
       feat_card2_desc: 'Toggle the pin button to keep the verse floating beside your journal, code editor, or meditation space across workspace switches.',
-      feat_card3_title: '1-Click Formatted Copy',
-      feat_card3_desc: 'Press Cmd+C to copy verse, explanation, and personalized daily blessing directly into Obsidian, Apple Notes, Notion, or chat.',
+      feat_pill_2: 'Stays open on focus loss',
+      feat_card3_title: 'Copy Text or Share PNG Card',
+      feat_card3_desc: 'Press Cmd+C to copy the formatted verse, commentary, and daily blessing into Notes or Obsidian, or export a clean lotus PNG card to share.',
       feat_card4_title: 'Font Scaling (0.85× to 1.8×)',
       feat_card4_desc: 'Adjust typography effortlessly for studio displays or compact laptop screens with persistent font scaling.',
+      feat_pill_4: 'Persistent in Settings',
       feat_card5_title: 'Native SwiftUI + AppKit',
-      feat_card5_desc: 'Built purely with Swift 5.9. Zero Electron, zero webviews. Instantaneous launch, a 1.9 MB download, and 0.0% idle CPU.',
+      feat_card5_desc: 'Built purely with Swift 5.9. Zero Electron, zero webviews. Instantaneous launch, a 2.0 MB download, and 0.0% idle CPU.',
+      feat_pill_5: 'Pure Swift Package Manager',
       feat_card6_title: '100% Offline & Private',
       feat_card6_desc: 'Zero analytics, zero crash telemetry, zero network requests. Your daily contemplation is entirely private between you and your machine.',
+      feat_pill_6: 'Zero network sockets',
 
       showcase_tag: 'Gallery Showcase',
       showcase_title: 'A serene presence in your daily workflow.',
@@ -311,20 +329,23 @@
       showcase_tab_en: 'English Verse Card',
       showcase_tab_zh: 'Classical Chinese Card',
       showcase_tab_settings: 'Settings & Preferences',
-      showcase_cap_en: 'Modern English verse, plain-language explanation, and daily blessing anchored right below the menu bar.',
+      showcase_cap_en: 'Modern English verse, selectable Everyday / Zen / Scholarly commentary, and daily blessing in a clean native card.',
       showcase_cap_zh: 'Authentic Kumārajīva & Xuanzang classical lines with modern Traditional Chinese reflections.',
-      showcase_cap_settings: 'Native macOS settings sheet: choose Both, Diamond or Heart, System / Light / Dark appearance, font scaling, reading ambience (warm paper tint), and window placement docking.',
+      showcase_cap_settings: 'Native macOS settings panel: choose Both, Diamond or Heart, Commentary Perspective (Everyday, Zen, Scholarly), System / Light / Dark appearance, font scaling, warm paper tint, window docking, and optional Global Shortcut ⌃⌥S.',
 
       install_tag: 'Getting Started',
       install_title: 'Install Daily Sutra in seconds.',
       install_step1_title: '1. Download Release',
       install_step1_desc: 'Download DailySutra.zip from the official GitHub Release (v1.6.1).',
+      install_zip_btn: 'DailySutra.zip (2.0 MB)',
       install_step2_title: '2. Move to Applications',
       install_step2_desc: 'Unzip the archive and drag DailySutra.app into your /Applications folder.',
       install_step3_title: '3. Open & Contemplate',
       install_step3_desc: 'Click the lotus icon in your menu bar. The verse panel opens instantly.',
       gatekeeper_title: 'macOS Gatekeeper Note',
-      gatekeeper_desc: 'Daily Sutra is an open-source indie app. Because it is distributed outside the Mac App Store without an Apple Developer ID signature (builds are self-signed, not notarized), macOS may display an unidentified developer warning on first launch. Simply right-click DailySutra.app and select Open, or run:',
+      gatekeeper_desc: 'Daily Sutra is an open-source indie app. Because it is distributed outside the Mac App Store without an Apple Developer ID signature (builds are self-signed, not notarized), macOS may block the first launch. Try opening DailySutra.app once, then go to System Settings → Privacy & Security and click Open Anyway, or run:',
+      copy_btn: 'Copy',
+      copy_script_btn: 'Copy Script',
 
       sidebar_brew_title: 'Homebrew Cask',
       sidebar_brew_desc: 'Install in one command. The cask clears the Gatekeeper quarantine flag for you:',
@@ -340,14 +361,21 @@
       faq_q3: 'How does the daily verse rotate?',
       faq_a3: 'Every day at midnight, the app re-rolls using a deterministic date-seeded shuffle: every verse appears once per cycle (42 days with both sutras, 32 Diamond only, 10 Heart only), in an order fixed by the cycle number. Within an app version, the same calendar date gives the same verse anywhere in the world (the date is read in your local time zone), without needing an internet connection or server.',
       faq_q4: 'Can I set an optional morning reminder?',
-      faq_a4: 'Yes! Open Settings (Cmd+,) and enable Daily Notification at your preferred morning hour (e.g., 08:00 AM). Clicking the notification immediately reveals the morning verse.',
+      faq_a4: 'Yes! Open Settings (Cmd+,) and enable Daily reminder at your preferred morning hour (e.g., 08:00 AM). Clicking the notification immediately reveals the morning verse.',
       faq_q5: 'Was AI used to make this?',
-      faq_a5: 'Yes. The paraphrases, explanations, reflections and blessings were drafted with AI assistance, then reviewed and edited by the author; much of the code was too. They are interpretations, not the canonical sutra text. The bundled Chinese and English sutra texts are public domain (English: Gemmell 1912 for the Diamond Sutra, Max Müller 1894 for the Heart Sutra; Müller translated the Sanskrit, so it differs from the Chinese of Xuanzang in places).',
+      faq_a5: 'Yes. The paraphrases, three commentary lenses (Everyday, Zen, and Scholarly), reflections and blessings were drafted with AI assistance, then reviewed and edited by the author; much of the code was too. They are interpretations, not the canonical sutra text. The bundled Chinese and English sutra texts are public domain (English: Gemmell 1912 for the Diamond Sutra, Max Müller 1894 for the Heart Sutra; Müller translated the Sanskrit, so it differs from Xuanzang\'s Chinese in places).',
 
-      footer_dedication: '“願以此功德，普及於一切。我等與眾生，皆共成佛道。”\nMay clarity, peace, and quiet presence accompany your day.',
+      footer_dedication: '「願以此功德，普及於一切。我等與眾生，皆共成佛道。」\nMay clarity, peace, and quiet presence accompany your day.',
       footer_links_product: 'Product',
       footer_links_community: 'Community & Code',
-      footer_copy: '© 2026 Daily Sutra. Open source under the MIT License. Created by acchuang.'
+      footer_link_download: 'Download for macOS',
+      footer_link_releases: 'Changelog & Releases',
+      footer_link_simulator: 'Live Web Simulator',
+      footer_link_repo: 'GitHub Repository',
+      footer_link_issues: 'Issues & Suggestions',
+      footer_link_license: 'MIT License',
+      footer_copy: '© 2026 Daily Sutra. Open source under the MIT License. Created by acchuang.',
+      footer_tech: 'Built with Swift 5.9, AppKit & SwiftUI · Hosted on Cloudflare'
     },
 
     zh: {
@@ -360,56 +388,62 @@
       download_btn: '下載 v1.6.1',
       eyebrow_text: 'macOS 原生選單列小工具 · 開源 · 100% 離線無追蹤',
       hero_title: '在忙碌的工作桌面，\n留一段清淨晨光。',
-      hero_sub: '每天早上在選單列打開一則金剛經或心經，也可以在設定裡只選其中一部。不靠演算法，純粹依照日期輪播；收錄鳩摩羅什與玄奘大師經典譯本，並附上白話解讀與每日祝福。',
+      hero_sub: '每天早上在選單列打開一則金剛經或心經，也可以在設定裡只選其中一部。不靠演算法，純粹依照日期輪播；收錄鳩摩羅什與玄奘大師經典譯本，並提供日常、禪宗、義理三種白話解說與每日祝福。',
       hero_cta_download: '免費下載 macOS 版',
       hero_cta_simulator: '直接在線上試用 ↓',
       hero_meta_os: '支援 macOS 14 Sonoma 或更新版本',
       hero_meta_arch: '僅支援 Apple Silicon',
-      hero_meta_size: '檔案僅 1.9 MB · 零追蹤碼',
+      hero_meta_size: '檔案僅 2.0 MB · 零追蹤碼',
 
       sim_label: 'macOS 選單列互動模擬器',
       sim_heading: '現在就能直接體驗早晨的閱讀卡片',
       sim_today_btn: '今日',
+      sim_keyboard_label: '快捷鍵：',
       sim_warm_paper_btn: '宣紙色溫',
-      sim_copy_btn: '複製偈頌 (⌘C)',
+      sim_copy_btn: '複製偈頌（⌘C）',
       lens_everyday: '日常',
       lens_zen: '禪宗',
       lens_scholarly: '義理',
-      sim_note: '說明：這個線上模擬器和 Mac 原生 App 使用相同的日期洗牌方式。同一個 App 版本裡，同一個日期不論在哪裡讀到的經文都一樣，而且每則經文每個週期剛好出現一次。這個模擬器同時讀兩部經（42 天）；App 也可以只讀金剛經（32 天）或只讀心經（10 天）。',
+      sim_note: '說明：這個線上模擬器和 Mac 原生 App 使用相同的日期洗牌方式。同版本內，同一天讀到的經文都一樣，每則經文每個週期只出現一次。這裡示範兩部合讀（42 天），App 裡也可以只讀金剛經（32 天）或只讀心經（10 天）。',
 
       preset_today: '今日偈頌',
       preset_ch1: '第 1 章：日常著衣乞食',
-      preset_ch2: '第 2 章：菩薩發願與降伏',
+      preset_ch2: '第 2 章：應云何住',
       preset_ch4: '第 4 章：不住相布施',
       preset_ch26: '第 26 章：若以色見我',
       preset_heart: '心經：色即是空',
 
       phil_tag: '設計理念',
       phil_title: '安靜退居幕後，不爭奪你的注意力。',
-      phil_sub: '多數軟體都在搶你的注意力。Daily Sutra 只安靜待在選單列，點開看幾秒、滑鼠移開就收起，不跳通知、不打擾工作。',
+      phil_sub: '多數軟體都在搶你的注意力。Daily Sutra 只安靜待在選單列，點開看幾秒，點到別處就收起；預設不跳通知，也不打擾工作。',
       phil_card1_title: '按日期固定輪播，不靠演算法',
-      phil_card1_desc: '沒有推薦演算法，沒有動態牆，也不會追蹤使用習慣。每天依照西元日期洗牌挑選，每則每個週期剛好出現一次（兩部皆選為 42 天），同一個 App 版本裡同一個日期不論在哪裡看到的都是同一則偈頌，明天時間一到自動換下一則。',
+      phil_card1_desc: '沒有推薦演算法，沒有動態牆，也不會追蹤使用習慣。每天依照西元日期洗牌挑選，每則經文每個週期只出現一次（兩部合讀為 42 天），同版本裡同一天在全球看到的都是同一則，時間一到自動換下一則。',
       phil_card2_title: '42 則經典般若篇章',
-      phil_card2_desc: '精選金剛經 32 分與心經 10 段核心觀照。可兩部一起讀，也能在設定裡只選金剛經或只選心經。每天早上花一兩分鐘讀一則，不賣弄玄學，踏實沉澱。',
+      phil_card2_desc: '收錄金剛經 32 分與心經 10 段核心觀照。可兩部一起讀，也能在設定裡只選金剛經或只選心經。每天早上花一兩分鐘讀一則，不賣弄玄學，靜下來讀就好。',
       phil_card3_title: '原文與白話並列',
-      phil_card3_desc: '完整收錄五世紀鳩摩羅什大師譯本與七世紀玄奘大師心經原典，附上現代英譯、平實白話解釋與生活體會。每則完整經文底部都有出處與註解說明。',
+      phil_card3_desc: '完整收錄五世紀鳩摩羅什大師譯本與七世紀玄奘大師心經原典，附上現代英譯與日常、禪宗、義理三種解說視角。每則完整經文底部都有出處與註解說明。',
       phil_card4_title: '宣紙色溫閱讀感',
       phil_card4_desc: '開啟宣紙色溫（Warm Paper Tint），底色會換成淡淡的米黃色，清晨或深夜看螢幕比較不刺眼。',
 
       feat_tag: '專為 macOS 設計',
       feat_title: '乾淨、安靜、不佔系統資源。',
       feat_card1_title: '依附選單列或自由拖曳',
-      feat_card1_desc: '可以固定吸附在選單列圖示正下方，也能自由拖到多螢幕的任何位置。視窗座標會自動記住，再次開啟時位置不跑掉。',
-      feat_card2_title: '圖釘懸浮置頂',
-      feat_card2_desc: '點一下圖釘圖示就能鎖定卡片，切換其他軟體或做筆記時，經文依然懸浮在螢幕上。',
-      feat_card3_title: '一鍵排版複製',
-      feat_card3_desc: '按 Cmd+C 就能把章節、原文、白話解釋與今天的祝福直接複製，方便貼到筆記或日記裡。',
+      feat_card1_desc: '可以固定吸附在選單列圖示正下方，也能自由拖到多螢幕的任何位置，並記住視窗座標；設定裡還能開啟全域快捷鍵 ⌃⌥S，在任何軟體都能一鍵喚出。',
+      feat_pill_1: '可在設定與右鍵選單切換 · ⌃⌥S',
+      feat_card2_title: '圖釘置頂',
+      feat_card2_desc: '點一下圖釘圖示就能鎖定卡片，切換其他軟體或做筆記時，經文還是會留在畫面上。',
+      feat_pill_2: '切換視窗不收起',
+      feat_card3_title: '一鍵複製或匯出分享圖卡',
+      feat_card3_desc: '按 Cmd+C 就能把章節、原文、白話解說與今天的祝福複製到筆記或日記，也能直接匯出帶蓮花印記的 PNG 圖片分享。',
       feat_card4_title: '文字大小自由縮放（0.85×–1.8×）',
       feat_card4_desc: '無論是大螢幕還是 13 吋筆電，都能在設定裡調整最舒適的文字大小，設定會自動儲存。',
+      feat_pill_4: '設定自動記住',
       feat_card5_title: '純 Swift 5.9 原生開發',
-      feat_card5_desc: '純 Swift 搭配 AppKit 與 SwiftUI，不包 Electron 或 Webview。軟體大小只有 1.9 MB，平常待命時 CPU 使用率為 0.0%。',
+      feat_card5_desc: '純 Swift 搭配 AppKit 與 SwiftUI，不包 Electron 或 Webview。軟體大小只有 2.0 MB，平常待命時 CPU 使用率為 0.0%。',
+      feat_pill_5: '純 Swift Package Manager',
       feat_card6_title: '100% 離線隱私',
       feat_card6_desc: '完全不用連網，沒有埋任何追蹤碼，也不需要註冊帳號。所有資料只存在你自己的電腦上。',
+      feat_pill_6: '零網路連線',
 
       showcase_tag: '真實介面呈現',
       showcase_title: '安靜融入你的 Mac 桌面。',
@@ -417,20 +451,23 @@
       showcase_tab_en: '英文晨讀卡片',
       showcase_tab_zh: '中文經文卡片',
       showcase_tab_settings: '偏好設定面板',
-      showcase_cap_en: '現代英譯偈頌、白話解讀與專屬星期祝福，平時固定在選單列正下方。',
-      showcase_cap_zh: '鳩摩羅什與玄奘大師經典原文，附上現代白話解讀與生活體會。',
-      showcase_cap_settings: '偏好設定面板：可選兩部皆選、金剛經或心經，選擇跟隨系統、淺色或深色外觀，並自訂文字大小、切換宣紙色溫，以及調整視窗是否依附在選單列。',
+      showcase_cap_en: '現代英譯偈頌、可切換的日常／禪宗／義理三種解說視角與專屬星期祝福，呈現乾淨俐落的原生卡片介面。',
+      showcase_cap_zh: '鳩摩羅什與玄奘大師經典原文，可切換日常、禪宗、義理三種白話解說，並附上每日祝福。',
+      showcase_cap_settings: '偏好設定面板：可選兩部皆選、金剛經或心經，切換日常／禪宗／義理解說視角、外觀模式、文字大小、宣紙色溫，以及視窗依附與全域快捷鍵 ⌃⌥S。',
 
       install_tag: '安裝方式',
       install_title: '三步驟直接開始使用。',
       install_step1_title: '1. 下載壓縮檔',
       install_step1_desc: '從 GitHub Releases 下載 DailySutra.zip（最新版 v1.6.1）。',
+      install_zip_btn: 'DailySutra.zip（2.0 MB）',
       install_step2_title: '2. 放進「應用程式」',
       install_step2_desc: '解壓縮後，把 DailySutra.app 拉到「應用程式」（/Applications）資料夾。',
       install_step3_title: '3. 點選單列圖示',
       install_step3_desc: '開啟後，頂部選單列就會出現蓮花圖示，點一下即可展開晨讀卡片。',
       gatekeeper_title: 'macOS Gatekeeper 安全提示',
-      gatekeeper_desc: 'Daily Sutra 是個人開源軟體，未購買 Apple 商業開發者憑證簽章（以自簽憑證簽署，未經公證），首次打開時 macOS 可能會顯示「未識別的開發者」提示。只要在 DailySutra.app 上按右鍵選「打開」確認，或在終端機執行：',
+      gatekeeper_desc: 'Daily Sutra 是個人開源軟體，未購買 Apple 商業開發者憑證簽章（以自簽憑證簽署，未經公證），第一次開啟時 macOS 可能會顯示「未識別的開發者」提示。先開啟一次後，再到「系統設定 → 隱私權與安全性」點「仍要打開」，或在終端機執行：',
+      copy_btn: '複製',
+      copy_script_btn: '複製指令',
 
       sidebar_brew_title: 'Homebrew 安裝',
       sidebar_brew_desc: '習慣使用終端機的話，一行指令即可安裝，並自動移除 Gatekeeper 隔離標記：',
@@ -440,20 +477,27 @@
       faq_tag: '常見問題',
       faq_title: '你可能會想了解的事',
       faq_q1: 'App 收錄了哪些經文？',
-      faq_a1: '收錄鳩摩羅什大師譯本《金剛般若波羅蜜經》全部 32 分，以及玄奘大師譯本《般若波羅蜜多心經》切出的 10 個核心觀照。預設兩部合併輪播，卡片標題顯示「金剛經 · 第 N 章」或「心經 · 第 N 段」，中文模式亦會呈現品名。也可以在設定的「每日經典」選擇兩部皆選、金剛經或心經，只讀其中一部。',
+      faq_a1: '收錄鳩摩羅什大師譯本《金剛般若波羅蜜經》全部 32 分，以及玄奘大師譯本《般若波羅蜜多心經》切出的 10 個核心觀照。預設兩部合併輪播，卡片標題顯示「金剛經 · 第 N 章」或「心經 · 第 N 段」，中文模式也會顯示品名。也可以在設定的「每日經典」選擇兩部皆選、金剛經或心經，只讀其中一部。',
       faq_q2: 'App 會收集個人資料或連上網路嗎？',
-      faq_a2: '完全不會。Daily Sutra 是 100% 離線軟體，所有經文與程式都在本機內，不依賴任何外部伺服器，更沒有任何分析追蹤碼。',
+      faq_a2: '完全不會。Daily Sutra 是 100% 離線軟體，所有經文與程式都在本機內，不用連上任何外部伺服器，也沒有任何分析或追蹤碼。',
       faq_q3: '每天更換經文的原理是什麼？',
-      faq_a3: '每天午夜零點，App 會依當天的西元年月日算出今天是第幾天，再用洗牌決定經文：每則每個週期剛好出現一次（兩部皆選 42 天，只選金剛經 32 天，只選心經 10 天）。同一個 App 版本裡，同一個日期在世界各地看到的都是同一首偈頌（日期以你所在時區為準）。',
+      faq_a3: '每天午夜零點，App 會依當天的西元年月日算出今天是第幾天，再用洗牌決定經文：每則每個週期只出現一次（兩部皆選 42 天，只選金剛經 32 天，只選心經 10 天）。同版本內，同一天在世界各地看到的都是同一首偈頌（日期以你所在時區為準）。',
       faq_q4: '可以設定晨間提醒通知嗎？',
-      faq_a4: '可以。按下 Cmd+, 打開設定面板，開啟「每日定時提醒」並選擇時間（例如早上 08:00）。點一下通知就會直接展開今天的晨讀卡片。',
+      faq_a4: '可以。按 Cmd+, 開啟設定面板，打開「每日定時提醒」並選好時間（例如早上 08:00）。點一下通知就會直接展開今天的晨讀卡片。',
       faq_q5: '有用到 AI 製作嗎？',
-      faq_a5: '有。白話譯寫、解說、省思與祝福語，皆由 AI 協助起草，再由作者審閱修改；程式碼也有不少部分如此。這些屬於詮釋，並非經文原典。內附的中英文經文則為公有領域（英文：金剛經採 Gemmell 1912，心經採 Max Müller 1894；Müller 譯自梵文，與玄奘漢譯略有出入）。',
+      faq_a5: '有。白話譯寫、三種解說視角（日常／禪宗／義理）、省思和祝福語都是先由 AI 協助起草，再由作者審閱修改，程式碼也有不少部分是這樣寫的。這些屬於參考詮釋，不是經文原典；內附的中英文經文則是公有領域（英文：金剛經採 Gemmell 1912，心經採 Max Müller 1894；Müller 譯自梵文，與玄奘漢譯略有出入）。',
 
       footer_dedication: '「願以此功德，普及於一切。我等與眾生，皆共成佛道。」\n願清涼智慧與平靜，伴隨你的每一天。',
       footer_links_product: '產品',
       footer_links_community: '開源社群',
-      footer_copy: '© 2026 Daily Sutra. 採 MIT 授權條款開源，由 acchuang 製作。'
+      footer_link_download: '下載 macOS 版',
+      footer_link_releases: '更新紀錄與版本',
+      footer_link_simulator: '線上互動模擬器',
+      footer_link_repo: 'GitHub 原始碼',
+      footer_link_issues: '問題回報與建議',
+      footer_link_license: 'MIT 授權條款',
+      footer_copy: '© 2026 Daily Sutra. 採 MIT 授權條款開源，由 acchuang 製作。',
+      footer_tech: '以 Swift 5.9、AppKit 與 SwiftUI 開發 · 託管於 Cloudflare'
     }
   };
 
@@ -603,9 +647,10 @@
         } else if (preset === 'ch26') {
           currentVerseIndex = 25; // Diamond Ch 26
         } else if (preset === 'heart') {
-          // Find first heart sutra verse
-          const heartIdx = verses.findIndex(v => v.sutra === 'heart');
-          currentVerseIndex = heartIdx >= 0 ? heartIdx : 32;
+          // Heart Sutra #2 ("色不異空，空不異色；色即是空，空即是色")
+          const heartIdx = verses.findIndex(v => v.sutra === 'heart' && v.index === 2);
+          const fallbackIdx = verses.findIndex(v => v.sutra === 'heart');
+          currentVerseIndex = heartIdx >= 0 ? heartIdx : (fallbackIdx >= 0 ? fallbackIdx : 32);
         }
         renderSimulator();
       });
@@ -682,8 +727,11 @@
         if (code) {
           navigator.clipboard.writeText(code).then(() => {
             const original = btn.textContent;
-            btn.textContent = '✓ Copied';
-            setTimeout(() => { btn.textContent = original; }, 2000);
+            const i18nKey = btn.getAttribute('data-i18n');
+            btn.textContent = currentLang === 'zh' ? '✓ 已複製' : '✓ Copied';
+            setTimeout(() => {
+              btn.textContent = (i18nKey && I18N[currentLang][i18nKey]) || original;
+            }, 2000);
           });
         }
       });
@@ -726,7 +774,7 @@
   // --- Initialization ---
   document.addEventListener('DOMContentLoaded', () => {
     updateTheme(currentTheme);
-    updatePageLanguage(currentLang);
     initEvents();
+    updatePageLanguage(currentLang);
   });
 })();

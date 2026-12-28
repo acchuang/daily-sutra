@@ -109,7 +109,7 @@
       </h1>
 
       <p class="hero-subtitle" data-i18n="hero_sub">
-        One passage each day from the Diamond Sutra, the Heart Sutra, or both, floating quietly in your menu bar. A fixed daily pick, classical Chinese text, plain-language reflections, and zero digital noise.
+        One passage each day from the Diamond Sutra, the Heart Sutra, or both, floating quietly in your menu bar. A fixed daily pick, classical Chinese text, selectable Everyday, Zen, or Scholarly commentary, and zero digital noise.
       </p>
 
       <div class="hero-cta-group">
@@ -136,7 +136,7 @@
         </span>
         <span class="hero-meta-item">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          <span data-i18n="hero_meta_size">1.9 MB · Zero Telemetry</span>
+          <span data-i18n="hero_meta_size">2.0 MB · Zero Telemetry</span>
         </span>
       </div>
     </div>
@@ -197,7 +197,7 @@
                   <ellipse cx="5" cy="4" rx="1.8" ry="2.2" transform="rotate(-60 5 4)"/>
                   <circle cx="9" cy="9" r="1.5"/>
                 </svg>
-                <span id="sim-panel-title" class="panel-title">Friday — Chapter 1</span>
+                <span id="sim-panel-title" class="panel-title">Friday — Diamond Sutra · Chapter 1</span>
               </div>
               <div class="panel-header-actions">
                 <button id="sim-lang-toggle" class="panel-pill-btn" title="Toggle Language (中 / EN)">中</button>
@@ -216,7 +216,7 @@
                 <button id="sim-next-day" class="panel-nav-btn" title="Next Day (→)">→</button>
               </div>
               <div class="feature-shortcut-pill">
-                <span>Keyboard:</span>
+                <span data-i18n="sim_keyboard_label">Keyboard:</span>
                 <kbd>←</kbd> <kbd>→</kbd> <kbd>T</kbd>
               </div>
             </div>
@@ -238,7 +238,7 @@
 
               <!-- Closing Personalized Daily Blessing -->
               <div id="sim-blessing-box" class="verse-blessing-box">
-                <span id="sim-blessing-text">May your Friday be ordinary and full, and may eating your breakfast be the whole path today.</span>
+                <span id="sim-blessing-text">May this Friday be ordinary and full, with a quiet mind right over breakfast.</span>
               </div>
 
               <!-- Collapsible Classical Text Drawer -->
@@ -274,9 +274,9 @@
         <div class="simulator-presets">
           <button class="preset-chip active" data-preset="today" data-i18n="preset_today">Today's Verse</button>
           <button class="preset-chip" data-preset="ch1" data-i18n="preset_ch1">Ch. 1: The Ordinary Meal</button>
-          <button class="preset-chip" data-preset="ch2" data-i18n="preset_ch2">Ch. 2: Bodhisattva Vow</button>
+          <button class="preset-chip" data-preset="ch2" data-i18n="preset_ch2">Ch. 2: How Should the Mind Abide?</button>
           <button class="preset-chip" data-preset="ch4" data-i18n="preset_ch4">Ch. 4: Giving Without Attachment</button>
-          <button class="preset-chip" data-preset="ch26" data-i18n="preset_ch26">Ch. 26: The Window of Form</button>
+          <button class="preset-chip" data-preset="ch26" data-i18n="preset_ch26">Ch. 26: Beyond Form & Sound</button>
           <button class="preset-chip" data-preset="heart" data-i18n="preset_heart">Heart Sutra: Form & Emptiness</button>
         </div>
 
@@ -295,7 +295,7 @@
         <div class="section-tag" data-i18n="phil_tag">The Anti-Algorithm Manifesto</div>
         <h2 class="section-title" data-i18n="phil_title">Designed to ground your attention, not capture it.</h2>
         <p class="section-subtitle" data-i18n="phil_sub">
-          Most software fights for your dopamine. Daily Sutra is a digital shrine: calm, quiet, predictable, and gone the moment you click away.
+          Most software fights for your dopamine. Daily Sutra is a digital shrine: calm, quiet, predictable, no notifications unless you turn them on, and gone the moment you click away.
         </p>
       </div>
 
@@ -320,7 +320,7 @@
           <div class="value-icon-box">🏮</div>
           <h3 class="value-title" data-i18n="phil_card3_title">Bilingual Parallel Dignity</h3>
           <p class="value-desc" data-i18n="phil_card3_desc">
-            Authentic 5th-century Kumārajīva (鳩摩羅什) classical Chinese and Xuanzang (玄奘) Heart Sutra text, accompanied by contemporary English paraphrases, plain-language explanations, and reflective commentary. Source credits and commentary notes sit at the foot of every Full Text view.
+            Authentic 5th-century Kumārajīva (鳩摩羅什) classical Chinese and Xuanzang (玄奘) Heart Sutra text, paired with contemporary English paraphrases and three commentary lenses (Everyday, Zen, and Scholarly perspectives). Source credits and commentary notes sit at the foot of every Full Text view.
           </p>
         </div>
 
@@ -350,10 +350,10 @@
             <h3 class="feature-title" data-i18n="feat_card1_title">Dockable or Freely Floating</h3>
           </div>
           <p class="feature-desc" data-i18n="feat_card1_desc">
-            Snap directly beneath your menu bar icon with screen-edge safety margins, or drag freely across multiple desktop monitors. Origin coordinates persist seamlessly across restarts.
+            Snap directly beneath your menu bar icon with screen-edge safety margins, or drag freely across multiple desktop monitors. Origin coordinates persist across restarts. Toggle the panel from any app with optional ⌃⌥S.
           </p>
           <div class="feature-shortcut-pill">
-            <span>In Settings & right-click menu</span>
+            <span data-i18n="feat_pill_1">In Settings & right-click menu · ⌃⌥S</span>
           </div>
         </div>
 
@@ -366,17 +366,17 @@
             Toggle the pin button to keep the verse floating beside your journal, code editor, or meditation space across workspace switches.
           </p>
           <div class="feature-shortcut-pill">
-            <span>Stays open on focus loss</span>
+            <span data-i18n="feat_pill_2">Stays open on focus loss</span>
           </div>
         </div>
 
         <div class="feature-card">
           <div class="feature-top">
             <div class="feature-badge-icon">📋</div>
-            <h3 class="feature-title" data-i18n="feat_card3_title">1-Click Formatted Copy</h3>
+            <h3 class="feature-title" data-i18n="feat_card3_title">Copy Text or Share PNG Card</h3>
           </div>
           <p class="feature-desc" data-i18n="feat_card3_desc">
-            Press Cmd+C to copy verse, explanation, and personalized daily blessing directly into Obsidian, Apple Notes, Notion, or chat.
+            Press Cmd+C to copy the formatted verse, commentary, and daily blessing into Notes or Obsidian, or export a clean lotus PNG card to share.
           </p>
           <div class="feature-shortcut-pill">
             <kbd>⌘</kbd> + <kbd>C</kbd>
@@ -392,7 +392,7 @@
             Adjust typography effortlessly for studio displays or compact laptop screens with persistent font scaling.
           </p>
           <div class="feature-shortcut-pill">
-            <span>Persistent in Preferences</span>
+            <span data-i18n="feat_pill_4">Persistent in Settings</span>
           </div>
         </div>
 
@@ -402,10 +402,10 @@
             <h3 class="feature-title" data-i18n="feat_card5_title">Native SwiftUI + AppKit</h3>
           </div>
           <p class="feature-desc" data-i18n="feat_card5_desc">
-            Built purely with Swift 5.9. Zero Electron, zero webviews. Instantaneous launch, a 1.9 MB download, and 0.0% idle CPU.
+            Built purely with Swift 5.9. Zero Electron, zero webviews. Instantaneous launch, a 2.0 MB download, and 0.0% idle CPU.
           </p>
           <div class="feature-shortcut-pill">
-            <span>Pure Swift Package Manager</span>
+            <span data-i18n="feat_pill_5">Pure Swift Package Manager</span>
           </div>
         </div>
 
@@ -418,7 +418,7 @@
             Zero analytics, zero crash telemetry, zero network requests. Your daily contemplation is entirely private between you and your machine.
           </p>
           <div class="feature-shortcut-pill">
-            <span>Zero network sockets</span>
+            <span data-i18n="feat_pill_6">Zero network sockets</span>
           </div>
         </div>
       </div>
@@ -453,7 +453,7 @@
         <img id="showcase-main-img" src="assets/screenshot-en.png" alt="Daily Sutra running on macOS menu bar" class="showcase-img" loading="lazy">
       </div>
       <p id="showcase-caption" class="showcase-caption" data-i18n="showcase_cap_en">
-        Modern English verse, plain-language explanation, and daily blessing anchored right below the menu bar.
+        Modern English verse, selectable Everyday / Zen / Scholarly commentary, and daily blessing in a clean native card.
       </p>
     </div>
   </section>
@@ -478,7 +478,7 @@
                 <div style="margin-top: 12px;">
                   <a href="https://github.com/acchuang/daily-sutra/releases/latest/download/DailySutra.zip" class="btn btn-primary btn-sm">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    <span>DailySutra.zip (1.9 MB)</span>
+                    <span data-i18n="install_zip_btn">DailySutra.zip (2.0 MB)</span>
                   </a>
                 </div>
               </div>
@@ -505,11 +505,11 @@
           <div class="gatekeeper-callout">
             <strong data-i18n="gatekeeper_title">macOS Gatekeeper Note</strong>
             <p data-i18n="gatekeeper_desc" style="margin-top: 6px;">
-              Daily Sutra is an open-source indie app. Because it is distributed outside the Mac App Store without an Apple Developer ID signature (builds are self-signed, not notarized), macOS may display an unidentified developer warning on first launch. Simply right-click DailySutra.app and select Open, or run:
+              Daily Sutra is an open-source indie app. Because it is distributed outside the Mac App Store without an Apple Developer ID signature (builds are self-signed, not notarized), macOS may block the first launch. Try opening DailySutra.app once, then go to System Settings → Privacy & Security and click Open Anyway, or run:
             </p>
             <div class="code-box">
               <code>xattr -dr com.apple.quarantine /Applications/DailySutra.app</code>
-              <button class="copy-code-btn" data-code="xattr -dr com.apple.quarantine /Applications/DailySutra.app">Copy</button>
+              <button class="copy-code-btn" data-code="xattr -dr com.apple.quarantine /Applications/DailySutra.app" data-i18n="copy_btn">Copy</button>
             </div>
           </div>
         </div>
@@ -521,7 +521,7 @@
             <p class="sidebar-box-desc" data-i18n="sidebar_brew_desc">Install in one command. The cask clears the Gatekeeper quarantine flag for you:</p>
             <div class="code-box">
               <code>brew install --cask acchuang/tap/daily-sutra</code>
-              <button class="copy-code-btn" data-code="brew install --cask acchuang/tap/daily-sutra">Copy</button>
+              <button class="copy-code-btn" data-code="brew install --cask acchuang/tap/daily-sutra" data-i18n="copy_btn">Copy</button>
             </div>
           </div>
 
@@ -530,7 +530,7 @@
             <p class="sidebar-box-desc" data-i18n="sidebar_source_desc">Pure Swift Package Manager — no Xcode project file required:</p>
             <div class="code-box" style="flex-direction: column; align-items: flex-start; gap: 8px;">
               <code>git clone https://github.com/acchuang/daily-sutra.git<br>cd daily-sutra && ./build.sh<br>open build/DailySutra.app</code>
-              <button class="copy-code-btn" style="align-self: flex-end;" data-code="git clone https://github.com/acchuang/daily-sutra.git && cd daily-sutra && ./build.sh && open build/DailySutra.app">Copy Script</button>
+              <button class="copy-code-btn" style="align-self: flex-end;" data-code="git clone https://github.com/acchuang/daily-sutra.git && cd daily-sutra && ./build.sh && open build/DailySutra.app" data-i18n="copy_script_btn">Copy Script</button>
             </div>
           </div>
         </div>
@@ -583,7 +583,7 @@
             <span class="faq-icon">▾</span>
           </button>
           <div class="faq-answer" data-i18n="faq_a4">
-            Yes! Open Settings (Cmd+,) and enable Daily Notification at your preferred morning hour (e.g., 08:00 AM). Clicking the notification immediately reveals the morning verse.
+            Yes! Open Settings (Cmd+,) and enable Daily reminder at your preferred morning hour (e.g., 08:00 AM). Clicking the notification immediately reveals the morning verse.
           </div>
         </div>
 
@@ -593,7 +593,7 @@
             <span class="faq-icon">▾</span>
           </button>
           <div class="faq-answer" data-i18n="faq_a5">
-            Yes. The paraphrases, explanations, reflections and blessings were drafted with AI assistance, then reviewed and edited by the author; much of the code was too. They are interpretations, not the canonical sutra text. The bundled Chinese and English sutra texts are public domain (English: Gemmell 1912 for the Diamond Sutra, Max Müller 1894 for the Heart Sutra; Müller translated the Sanskrit, so it differs from Xuanzang's Chinese in places).
+            Yes. The paraphrases, three commentary lenses (Everyday, Zen, and Scholarly), reflections and blessings were drafted with AI assistance, then reviewed and edited by the author; much of the code was too. They are interpretations, not the canonical sutra text. The bundled Chinese and English sutra texts are public domain (English: Gemmell 1912 for the Diamond Sutra, Max Müller 1894 for the Heart Sutra; Müller translated the Sanskrit, so it differs from Xuanzang's Chinese in places).
           </div>
         </div>
       </div>
@@ -610,7 +610,7 @@
             <span class="footer-title">Daily Sutra</span>
           </div>
           <p class="footer-dedication" data-i18n="footer_dedication">
-            “願以此功德，普及於一切。我等與眾生，皆共成佛道。”<br>
+            「願以此功德，普及於一切。我等與眾生，皆共成佛道。」<br>
             May clarity, peace, and quiet presence accompany your day.
           </p>
         </div>
@@ -619,18 +619,18 @@
           <div>
             <h5 class="footer-col-title" data-i18n="footer_links_product">Product</h5>
             <ul class="footer-col-list">
-              <li><a href="https://github.com/acchuang/daily-sutra/releases/latest/download/DailySutra.zip" class="footer-col-link">Download for macOS</a></li>
-              <li><a href="https://github.com/acchuang/daily-sutra/releases" class="footer-col-link" target="_blank">Changelog & Releases</a></li>
-              <li><a href="#simulator" class="footer-col-link">Live Web Simulator</a></li>
+              <li><a href="https://github.com/acchuang/daily-sutra/releases/latest/download/DailySutra.zip" class="footer-col-link" data-i18n="footer_link_download">Download for macOS</a></li>
+              <li><a href="https://github.com/acchuang/daily-sutra/releases" class="footer-col-link" target="_blank" data-i18n="footer_link_releases">Changelog & Releases</a></li>
+              <li><a href="#simulator" class="footer-col-link" data-i18n="footer_link_simulator">Live Web Simulator</a></li>
             </ul>
           </div>
 
           <div>
             <h5 class="footer-col-title" data-i18n="footer_links_community">Community & Code</h5>
             <ul class="footer-col-list">
-              <li><a href="https://github.com/acchuang/daily-sutra" class="footer-col-link" target="_blank">GitHub Repository</a></li>
-              <li><a href="https://github.com/acchuang/daily-sutra/issues" class="footer-col-link" target="_blank">Issues & Suggestions</a></li>
-              <li><a href="https://github.com/acchuang/daily-sutra/blob/main/LICENSE" class="footer-col-link" target="_blank">MIT License</a></li>
+              <li><a href="https://github.com/acchuang/daily-sutra" class="footer-col-link" target="_blank" data-i18n="footer_link_repo">GitHub Repository</a></li>
+              <li><a href="https://github.com/acchuang/daily-sutra/issues" class="footer-col-link" target="_blank" data-i18n="footer_link_issues">Issues & Suggestions</a></li>
+              <li><a href="https://github.com/acchuang/daily-sutra/blob/main/LICENSE" class="footer-col-link" target="_blank" data-i18n="footer_link_license">MIT License</a></li>
             </ul>
           </div>
         </div>
@@ -638,7 +638,7 @@
 
       <div class="footer-bottom">
         <span data-i18n="footer_copy">© 2026 Daily Sutra. Open source under the MIT License. Created by acchuang.</span>
-        <span>Built with Swift 5.9, AppKit & SwiftUI · Hosted on Cloudflare</span>
+        <span data-i18n="footer_tech">Built with Swift 5.9, AppKit & SwiftUI · Hosted on Cloudflare</span>
       </div>
     </div>
   </footer>
