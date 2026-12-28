@@ -135,7 +135,39 @@ final class DailyPickTests: XCTestCase {
             XCTAssertFalse(verse.en.contains("Handbook of Chinese Buddhism"), "Full-text English leaked Gemmell footnote: \(verse.id)")
             XCTAssertFalse(verse.en.contains("The Apostle Paul"), "Full-text English leaked Gemmell footnote: \(verse.id)")
             XCTAssertNotEqual(verse.verseEn, verse.explEn, "Explanation should not duplicate the verse verbatim: \(verse.id)")
+            XCTAssertFalse(verse.titleZh.contains("说"), "titleZh must use Traditional Chinese: \(verse.id)")
+            if verse.sutra == "heart" {
+                XCTAssertNotEqual(verse.explZh, verse.verseZh, "Heart Sutra explZh should paraphrase, not repeat verseZh: \(verse.id)")
+            }
+            let p = verse.perspectives
+            XCTAssertNotNil(p, "Missing perspectives dict: \(verse.id)")
+            for lensKey in ["zen", "scholarly"] {
+                let entry = p?[lensKey]
+                XCTAssertNotNil(entry, "Missing \(lensKey) perspective: \(verse.id)")
+                XCTAssertFalse(entry?.explEn.isEmpty ?? true, "Empty \(lensKey) explEn: \(verse.id)")
+                XCTAssertFalse(entry?.explZh.isEmpty ?? true, "Empty \(lensKey) explZh: \(verse.id)")
+                XCTAssertFalse(entry?.meaning.isEmpty ?? true, "Empty \(lensKey) meaning: \(verse.id)")
+                XCTAssertFalse(entry?.meaningZh.isEmpty ?? true, "Empty \(lensKey) meaningZh: \(verse.id)")
+                XCTAssertNotEqual(entry?.explEn, verse.explEn, "\(lensKey) explEn duplicates everyday: \(verse.id)")
+                XCTAssertNotEqual(entry?.explZh, verse.explZh, "\(lensKey) explZh duplicates everyday: \(verse.id)")
+            }
         }
+
+        let ch10 = diamondVerses.first { $0.index == 10 }?.verseZh ?? ""
+        XCTAssertTrue(ch10.contains("應無所住而生其心"), "Ch. 10 should include 應無所住而生其心")
+
+        let ch18 = diamondVerses.first { $0.index == 18 }?.verseZh ?? ""
+        XCTAssertTrue(ch18.contains("過去心不可得"), "Ch. 18 should include 過去心不可得")
+
+        let ch19 = diamondVerses.first { $0.index == 19 }?.verseZh ?? ""
+        XCTAssertTrue(ch19.contains("福德"), "Ch. 19 should quote the merit paradox, not Ch. 23")
+
+        let ch26 = diamondVerses.first { $0.index == 26 }?.verseZh ?? ""
+        XCTAssertTrue(ch26.contains("若以色見我"), "Ch. 26 should quote the iconic Gatha")
+
+        let ch30 = diamondVerses.first { $0.index == 30 }
+        XCTAssertTrue(ch30?.verseZh.contains("一合相") ?? false, "Ch. 30 should quote 一合相")
+        XCTAssertFalse(ch30?.explEn.contains("lightning") ?? true, "Ch. 30 must not repeat Ch. 32's lightning simile")
 
         let chapter3 = diamondVerses.first { $0.index == 3 }?.en ?? ""
         XCTAssertFalse(chapter3.hasSuffix("\u{201C}"), "Chapter 3 must not trail a stray opening quote")
@@ -170,6 +202,26 @@ final class VerseTextTests: XCTestCase {
         XCTAssertEqual(VerseText(zh: false).explanation(v),
                        "Help without keeping score. The helper dissolves.")
         XCTAssertEqual(VerseText(zh: true).explanation(v), "幫忙不記帳。助人者亦空。")
+    }
+
+    func testExplanationLensSelectionAndFallback() {
+        let withPerspectives = Verse(
+            index: 1, sutra: "diamond", titleZh: "法會因由分第一", titleEn: "Chapter 1",
+            zh: "zh", en: "en", verseEn: "v", verseZh: "詩",
+            explEn: "Everyday expl.", explZh: "日常解說。",
+            meaning: "Everyday meaning.", meaningZh: "日常意涵。",
+            perspectives: [
+                "zen": Perspective(explEn: "Zen expl.", explZh: "禪宗直指。", meaning: "Zen mean.", meaningZh: "禪意。"),
+                "scholarly": Perspective(explEn: "Scholarly expl.", explZh: "義理分析。", meaning: "Scholarly mean.", meaningZh: "義理。")
+            ]
+        )
+        XCTAssertEqual(VerseText(zh: false).explanation(withPerspectives, lens: .everyday), "Everyday expl. Everyday meaning.")
+        XCTAssertEqual(VerseText(zh: false).explanation(withPerspectives, lens: .zen), "Zen expl. Zen mean.")
+        XCTAssertEqual(VerseText(zh: true).explanation(withPerspectives, lens: .scholarly), "義理分析。義理。")
+        XCTAssertEqual(VerseText(zh: false).explanation(v, lens: .zen), "Help without keeping score. The helper dissolves.",
+                       "missing perspectives should fall back to Everyday")
+        let clip = VerseText(zh: true).clipboard(withPerspectives, on: monday, lens: .zen)
+        XCTAssertTrue(clip.contains("禪宗直指。禪意。"), "clipboard should carry the active lens")
     }
 
     func testHeaderTitleAndChapterTitle() {

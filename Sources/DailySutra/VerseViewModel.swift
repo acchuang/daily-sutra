@@ -10,6 +10,7 @@ private let logger = Logger(subsystem: "com.acchuang.daily-sutra", category: "Ap
 final class VerseViewModel: ObservableObject {
     private let allVerses: [Verse]
     @Published var sutraChoice: SutraChoice
+    @Published var lens: ExplanationLens
     /// The pool the daily pick draws from.
     var verses: [Verse] { sutraChoice.filter(allVerses) }
     @Published var showing: Showing = .day(Date())
@@ -35,7 +36,7 @@ final class VerseViewModel: ObservableObject {
 
     private static let kLang = "AppLang", kScale = "FontScale", kFavs = "Favorites"
     private static let kNotify = "NotifyEnabled", kNotifyAt = "NotifyMinutes"
-    private static let kOnboarded = "OnboardingCompleted", kWarmPaper = "WarmPaperTheme", kAttach = "AttachToMenubar", kSutra = "SutraChoice", kAppearance = "AppearanceChoice", kHotKey = "GlobalHotKey"
+    private static let kOnboarded = "OnboardingCompleted", kWarmPaper = "WarmPaperTheme", kAttach = "AttachToMenubar", kSutra = "SutraChoice", kAppearance = "AppearanceChoice", kHotKey = "GlobalHotKey", kLens = "ExplanationLens"
     private static let defaultNotifyMinutes = 8 * 60
     private var rolloverTimer: Timer?
     private var copyResetWorkItem: DispatchWorkItem?
@@ -44,6 +45,7 @@ final class VerseViewModel: ObservableObject {
     init(verses: [Verse]) {
         self.allVerses = verses
         self.sutraChoice = SutraChoice(rawValue: UserDefaults.standard.string(forKey: Self.kSutra) ?? "") ?? .both
+        self.lens = ExplanationLens(rawValue: UserDefaults.standard.string(forKey: Self.kLens) ?? "") ?? .everyday
         let saved = UserDefaults.standard.string(forKey: Self.kLang) ?? "en"
         self.lang = AppLang(rawValue: saved) ?? .en
         let raw = UserDefaults.standard.double(forKey: Self.kScale)
@@ -173,6 +175,12 @@ final class VerseViewModel: ObservableObject {
         showing = .day(Date())                        // the old date may not exist in the new pool
         activePane = .verse
         if notifyEnabled { refreshNotifications() }   // queued verses came from the old pool
+    }
+
+    func setLens(_ l: ExplanationLens) {
+        guard l != lens else { return }
+        lens = l
+        UserDefaults.standard.set(l.rawValue, forKey: Self.kLens)
     }
 
     func setWarmPaper(_ enabled: Bool) {
@@ -376,7 +384,7 @@ final class VerseViewModel: ObservableObject {
 
     private func copy(_ v: Verse, on date: Date) {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text.clipboard(v, on: date), forType: .string)
+        NSPasteboard.general.setString(text.clipboard(v, on: date, lens: lens), forType: .string)
         copyFeedback = true
         NSAccessibility.post(
             element: NSApp.keyWindow ?? NSApp as Any,

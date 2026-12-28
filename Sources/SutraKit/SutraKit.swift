@@ -4,6 +4,51 @@ import os
 
 private let logger = Logger(subsystem: "com.acchuang.daily-sutra", category: "SutraKit")
 
+public struct Perspective: Codable, Equatable, Hashable {
+    public let explEn: String
+    public let explZh: String
+    public let meaning: String
+    public let meaningZh: String
+
+    public init(explEn: String, explZh: String, meaning: String, meaningZh: String) {
+        self.explEn = explEn
+        self.explZh = explZh
+        self.meaning = meaning
+        self.meaningZh = meaningZh
+    }
+}
+
+public enum ExplanationLens: String, CaseIterable, Identifiable {
+    case everyday, zen, scholarly
+
+    public var id: String { rawValue }
+
+    public func label(zh: Bool) -> String {
+        switch self {
+        case .everyday: return zh ? "日常" : "Everyday"
+        case .zen: return zh ? "禪宗" : "Zen"
+        case .scholarly: return zh ? "義理" : "Scholarly"
+        }
+    }
+
+    public func description(zh: Bool) -> String {
+        switch self {
+        case .everyday:
+            return zh
+                ? "參考聖嚴法師、一行禪師、法頂禪師等日常實踐取徑。"
+                : "Grounded in daily life — informed by Master Sheng Yen, Thich Nhat Hanh, and Ven. Beopjeong."
+        case .zen:
+            return zh
+                ? "參考六祖惠能、涵虛《五家解》、道元、白隱與崇山禪師的直指風格。"
+                : "Direct Chan/Zen/Seon pointing — informed by Huineng, Gihwa, Dōgen, Hakuin, and Seungsahn."
+        case .scholarly:
+            return zh
+                ? "參考印順導師、中村元、Conze、Paul Harrison 與中觀／藏傳義理。"
+                : "Philological and philosophical — informed by Yinshun, Nakamura, Conze, Harrison, and Madhyamaka."
+        }
+    }
+}
+
 public struct Verse: Codable, Identifiable, Equatable, Hashable {
     public let index: Int          // 1...N within its sutra
     public let sutra: String        // "diamond" | "heart"
@@ -15,24 +60,27 @@ public struct Verse: Codable, Identifiable, Equatable, Hashable {
     public let en: String          // PD English (Gemmell for diamond, Müller for heart)
     public let verseEn: String     // modern English verse (app author's paraphrase)
     public let verseZh: String     // authentic classical Chinese line from the section
-    public let explEn: String      // plain-language explanation (English)
-    public let explZh: String      // plain-language explanation (modern traditional Chinese)
-    public let meaning: String     // reflective meaning (English, app author's commentary)
-    public let meaningZh: String   // reflective meaning (modern traditional Chinese)
+    public let explEn: String      // plain-language explanation (English, default Everyday lens)
+    public let explZh: String      // plain-language explanation (modern traditional Chinese, default Everyday lens)
+    public let meaning: String     // reflective meaning (English, default Everyday lens)
+    public let meaningZh: String   // reflective meaning (modern traditional Chinese, default Everyday lens)
     public let blessing: String        // closing blessing (English), with {weekday} placeholder
     public let blessingZh: String      // closing blessing (modern traditional Chinese), with {weekday} placeholder
     public let sourceEn: String?       // classical text + translation credit, shown in Full Text
     public let sourceZh: String?
+    public let perspectives: [String: Perspective]?
 
     public init(index: Int, sutra: String, titleZh: String, titleEn: String, zh: String, en: String,
                 verseEn: String, verseZh: String, explEn: String, explZh: String, meaning: String, meaningZh: String,
                 blessing: String = "", blessingZh: String = "",
-                sourceEn: String? = nil, sourceZh: String? = nil) {
+                sourceEn: String? = nil, sourceZh: String? = nil,
+                perspectives: [String: Perspective]? = nil) {
         self.index = index; self.sutra = sutra; self.titleZh = titleZh; self.titleEn = titleEn
         self.zh = zh; self.en = en; self.verseEn = verseEn; self.verseZh = verseZh
         self.explEn = explEn; self.explZh = explZh; self.meaning = meaning; self.meaningZh = meaningZh
         self.blessing = blessing; self.blessingZh = blessingZh
         self.sourceEn = sourceEn; self.sourceZh = sourceZh
+        self.perspectives = perspectives
     }
 }
 
@@ -108,10 +156,11 @@ public struct VerseText {
         (zh ? v.verseZh : v.verseEn).components(separatedBy: "\n").first ?? ""
     }
 
-    /// Explanation merged with the reflection; empty when the verse has neither.
-    public func explanation(_ v: Verse) -> String {
-        let expl = zh ? v.explZh : v.explEn
-        let meaning = zh ? v.meaningZh : v.meaning
+    /// Explanation merged with the reflection for the chosen lens; falls back to Everyday if missing.
+    public func explanation(_ v: Verse, lens: ExplanationLens = .everyday) -> String {
+        let p = lens == .everyday ? nil : v.perspectives?[lens.rawValue]
+        let expl = zh ? (p?.explZh ?? v.explZh) : (p?.explEn ?? v.explEn)
+        let meaning = zh ? (p?.meaningZh ?? v.meaningZh) : (p?.meaning ?? v.meaning)
         let sep = zh ? "" : " "
         return expl + (meaning.isEmpty ? "" : (expl.isEmpty ? "" : sep) + meaning)
     }
@@ -122,7 +171,9 @@ public struct VerseText {
     }
 
     public var commentaryNote: String {
-        zh ? "解說與祝福：AI 輔助撰寫，由作者審閱" : "Paraphrase, commentary and blessings: AI-assisted, author-reviewed"
+        zh
+            ? "解說視角（日常／禪宗／義理）與祝福：參考諸家傳統重新撰寫，AI 輔助、作者審閱（非直接引文）"
+            : "Commentary lenses (Everyday, Zen, Scholarly) and blessings: original reflections informed by those traditions, AI-assisted and author-reviewed (not direct quotations)"
     }
 
     public func weekday(_ date: Date) -> String {
@@ -195,8 +246,8 @@ public struct VerseText {
         return zh ? "願你\(day)輕安。" : "May your \(day) be light."
     }
 
-    public func clipboard(_ v: Verse, on date: Date) -> String {
-        let expl = explanation(v)
+    public func clipboard(_ v: Verse, on date: Date, lens: ExplanationLens = .everyday) -> String {
+        let expl = explanation(v, lens: lens)
         return [title(v, on: date), quote(v), expl, blessing(v, on: date)]
             .filter { !$0.isEmpty }
             .joined(separator: "\n\n")

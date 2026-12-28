@@ -195,7 +195,7 @@ struct SutraView: View {
 
                 if let v = viewModel.current, !v.isFallback {
                     let s = viewModel.fontScale
-                    let explanation = viewModel.text.explanation(v)
+                    let explanation = viewModel.text.explanation(v, lens: viewModel.lens)
 
                     // Pull quote
                     VStack(alignment: .leading, spacing: 8) {
@@ -221,6 +221,7 @@ struct SutraView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .lineSpacing(zh ? 5 : 4)
                             .textSelection(.enabled)
+                            .animation(.easeInOut(duration: 0.15), value: viewModel.lens)
                             .accessibilityLabel(explanation)
                     }
 
@@ -238,21 +239,58 @@ struct SutraView: View {
                         .textSelection(.enabled)
                         .accessibilityLabel(viewModel.blessing)
 
-                    // Full text button
-                    Button(action: {
-                        withAnimation(.easeInOut(duration: 0.15)) {
-                            viewModel.activePane = .fullText
+                    // Full text button + quiet inline lens switcher
+                    HStack(spacing: 8) {
+                        Button(action: {
+                            withAnimation(.easeInOut(duration: 0.15)) {
+                                viewModel.activePane = .fullText
+                            }
+                        }) {
+                            HStack(spacing: 5) {
+                                Image(systemName: "book.pages")
+                                Text(zh ? "完整經文" : "Full Classical Text")
+                            }
+                            .font(.caption)
+                            .lineLimit(1)
                         }
-                    }) {
-                        HStack(spacing: 5) {
-                            Image(systemName: "book.pages")
-                            Text(zh ? "完整經文" : "Full Classical Text")
+                        .buttonStyle(.bordered)
+                        .accessibilityLabel(zh ? "閱讀完整經典原文" : "Read full classical text")
+
+                        Spacer(minLength: 4)
+
+                        Menu {
+                            ForEach(ExplanationLens.allCases) { option in
+                                Button {
+                                    withAnimation(.easeInOut(duration: 0.15)) {
+                                        viewModel.setLens(option)
+                                    }
+                                } label: {
+                                    if option == viewModel.lens {
+                                        Label(option.label(zh: zh), systemImage: "checkmark")
+                                    } else {
+                                        Text(option.label(zh: zh))
+                                    }
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(viewModel.lens.label(zh: zh))
+                                    .lineLimit(1)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.system(size: 9, weight: .semibold))
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                         }
-                        .font(.caption)
+                        .menuStyle(.borderlessButton)
+                        .fixedSize()
+                        .help(zh ? "切換解說視角（日常 / 禪宗 / 義理）" : "Switch commentary perspective (Everyday / Zen / Scholarly)")
+                        .accessibilityLabel(zh ? "解說視角：\(viewModel.lens.label(zh: true))" : "Perspective: \(viewModel.lens.label(zh: false))")
                     }
-                    .buttonStyle(.bordered)
                     .padding(.top, 2)
-                    .accessibilityLabel(zh ? "閱讀完整經典原文" : "Read full classical text")
 
                     Spacer(minLength: 0)
                 } else {
@@ -521,6 +559,27 @@ struct SutraView: View {
                         Text(zh
                              ? "每 \(viewModel.verses.count) 天內每段經文各出現一次，之後才會重複。"
                              : "Each of the \(viewModel.verses.count) passages appears once before repeating.")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Divider().opacity(0.5)
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(zh ? "解說視角" : "Commentary Perspective")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Picker("", selection: Binding(
+                            get: { viewModel.lens },
+                            set: { viewModel.setLens($0) }
+                        )) {
+                            ForEach(ExplanationLens.allCases) { option in
+                                Text(option.label(zh: zh)).tag(option)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        Text(viewModel.lens.description(zh: zh))
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                     }

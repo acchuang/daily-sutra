@@ -54,7 +54,12 @@ menu bar icon to open the panel; it closes on focus loss.
   meaning. Editorial, NOT the canonical PD text.
 - `verseZh`: authentic classical Chinese line from the section (PD sutra).
 - `explZh` / `meaningZh`: modern Traditional Chinese (zh-tw) explanation and
-  reflection, authored for this app.
+  reflection (default `Everyday` lens), authored for this app.
+- `perspectives` (optional dict keyed by `"zen"`, `"scholarly"`): alternate
+  bilingual `{ explEn, explZh, meaning, meaningZh }` commentary lenses. Managed
+  via `ExplanationLens` (persisted in `UserDefaults` key `ExplanationLens`),
+  selectable inline beside `Full Classical Text` or in Settings.
+  `scripts/build_verses.py` preserves `perspectives` on Diamond entries.
 - `blessing` / `blessingZh`: closing blessing line (English / modern
   Traditional Chinese), authored for this app. Contains a `{weekday}`
   placeholder the app replaces with the live weekday. Falls back to a generic
@@ -78,7 +83,7 @@ Keyboard shortcuts while the panel is key: ←/→ prev/next (on `.verse` pane o
 Cangjie input too. `⌃⌥S` opens or closes the panel from any app when the user turns it on
 in Settings (`GlobalHotKey`, off by default; registered through Carbon, so it needs no
 Accessibility permission). Right-click the menu-bar icon for a localized context menu (Show Verse / Copy
-Today's Verse / Attach to Menu Bar / Snap to Menu Bar / Quit). Pane navigation uses a single `ActivePane` enum (`verse`, `fullText`, `favorites`, `history`, `settings`); the footer controls appear only on `.verse`. The panel can either be
+Today's Verse / Attach to Menu Bar / Snap to Menu Bar / Quit). Pane navigation uses a single `ActivePane` enum (`verse`, `fullText`, `favorites`, `history`, `settings`); the footer controls appear only on `.verse`. Settings shows the bundle version and build number at the bottom (`Daily Sutra vX.Y.Z (N)`). The panel can either be
 anchored directly beneath the menu bar status item (using shared `anchoredFrame(for:)`, including the hidden-icon top-right fallback) or freely dragged across the desktop,
 and a pin toggle keeps it open across focus loss (`hidesOnDeactivate` is bound to `VerseViewModel.pinned`).
 The daily pick and weekday re-roll automatically at local midnight while the app

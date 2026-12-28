@@ -17,6 +17,7 @@
   let simWarmPaper = true;
   let simFullTextOpen = false;
   let simPinned = false;
+  let simLens = localStorage.getItem('daily_sutra_lens') || 'everyday';
   let currentVerseIndex = null; // if set manually, overrides date
 
   const verses = window.SUTRA_VERSES || [];
@@ -170,11 +171,18 @@
       }
     }
 
-    // Explanation & Reflection
-    const expl = isZh ? verse.explZh : verse.explEn;
-    const meaning = isZh ? verse.meaningZh : verse.meaning;
+    // Explanation & Reflection (selected lens, fallback to Everyday)
+    const persp = (simLens !== 'everyday' && verse.perspectives && verse.perspectives[simLens])
+      ? verse.perspectives[simLens]
+      : null;
+    const expl = isZh ? (persp ? persp.explZh : verse.explZh) : (persp ? persp.explEn : verse.explEn);
+    const meaning = isZh ? (persp ? persp.meaningZh : verse.meaningZh) : (persp ? persp.meaning : verse.meaning);
     const combined = [expl, meaning].filter(Boolean).join(isZh ? '' : ' ');
     explBox.textContent = combined;
+
+    document.querySelectorAll('[data-lens-choice]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-lens-choice') === simLens);
+    });
 
     // Blessing
     const rawBlessing = isZh ? verse.blessingZh : verse.blessing;
@@ -187,7 +195,9 @@
     // Full Text
     fullTextToggle.textContent = isZh ? '完整經文' : 'Full Classical Text';
     const credit = isZh ? verse.sourceZh : verse.sourceEn;
-    const note = isZh ? '解說與祝福：AI 輔助撰寫，由作者審閱' : 'Paraphrase, commentary and blessings: AI-assisted, author-reviewed';
+    const note = isZh
+      ? '解說視角（日常／禪宗／義理）與祝福：參考諸家傳統重新撰寫，AI 輔助、作者審閱（非直接引文）'
+      : 'Commentary lenses (Everyday, Zen, Scholarly) and blessings: original reflections informed by those traditions, AI-assisted and author-reviewed (not direct quotations)';
     fullTextContent.textContent = (isZh
       ? `${verse.titleZh}\n\n${verse.zh}`
       : `${verse.titleEn}\n\n${verse.en}`) + `\n\n${[credit, note].filter(Boolean).join('\n')}`;
@@ -208,8 +218,11 @@
     const weekdayStr = formatWeekday(simDate, currentLang);
     const title = formatDateHeading(simDate, verse, currentLang, currentVerseIndex !== null);
     const quote = isZh ? verse.verseZh : `“${verse.verseEn}”`;
-    const expl = isZh ? verse.explZh : verse.explEn;
-    const meaning = isZh ? verse.meaningZh : verse.meaning;
+    const persp = (simLens !== 'everyday' && verse.perspectives && verse.perspectives[simLens])
+      ? verse.perspectives[simLens]
+      : null;
+    const expl = isZh ? (persp ? persp.explZh : verse.explZh) : (persp ? persp.explEn : verse.explEn);
+    const meaning = isZh ? (persp ? persp.meaningZh : verse.meaningZh) : (persp ? persp.meaning : verse.meaning);
     const combinedExpl = [expl, meaning].filter(Boolean).join(isZh ? '' : ' ');
     const explParagraph = combinedExpl;
     const rawBlessing = isZh ? verse.blessingZh : verse.blessing;
@@ -238,7 +251,7 @@
       nav_simulator: 'Live Simulator',
       nav_philosophy: 'Philosophy',
       nav_install: 'Install & FAQ',
-      download_btn: 'Download v1.5.1',
+      download_btn: 'Download v1.6.0',
       eyebrow_text: 'A Contemplative macOS Companion · Open Source & 100% Offline',
       hero_title: 'Quiet wisdom for your morning desk.',
       hero_sub: 'One passage each day from the Diamond Sutra, the Heart Sutra, or both, floating quietly in your menu bar. A fixed daily pick, classical Chinese text, plain-language reflections, and zero digital noise.',
@@ -253,6 +266,9 @@
       sim_today_btn: 'Today',
       sim_warm_paper_btn: 'Warm Paper',
       sim_copy_btn: 'Copy Verse (⌘C)',
+      lens_everyday: 'Everyday',
+      lens_zen: 'Zen',
+      lens_scholarly: 'Scholarly',
       sim_note: 'Notice: This simulator runs the same date-seeded cycle shuffle as the native Mac app. Within an app version, the same calendar date always gives the same verse, and every verse appears once per cycle. This demo reads from both sutras (42 days); the app can also read from Diamond only (32) or Heart only (10).',
 
       preset_today: "Today's Verse",
@@ -302,7 +318,7 @@
       install_tag: 'Getting Started',
       install_title: 'Install Daily Sutra in seconds.',
       install_step1_title: '1. Download Release',
-      install_step1_desc: 'Download DailySutra.zip from the official GitHub Release (v1.5.1).',
+      install_step1_desc: 'Download DailySutra.zip from the official GitHub Release (v1.6.0).',
       install_step2_title: '2. Move to Applications',
       install_step2_desc: 'Unzip the archive and drag DailySutra.app into your /Applications folder.',
       install_step3_title: '3. Open & Contemplate',
@@ -341,7 +357,7 @@
       nav_simulator: '線上體驗',
       nav_philosophy: '設計理念',
       nav_install: '安裝與常見問題',
-      download_btn: '下載 v1.5.1',
+      download_btn: '下載 v1.6.0',
       eyebrow_text: 'macOS 原生選單列小工具 · 開源 · 100% 離線無追蹤',
       hero_title: '在忙碌的工作桌面，\n留一段清淨晨光。',
       hero_sub: '每天早上在選單列打開一則金剛經或心經，也可以在設定裡只選其中一部。不靠演算法，純粹依照日期輪播；收錄鳩摩羅什與玄奘大師經典譯本，並附上白話解讀與每日祝福。',
@@ -356,6 +372,9 @@
       sim_today_btn: '今日',
       sim_warm_paper_btn: '宣紙色溫',
       sim_copy_btn: '複製偈頌 (⌘C)',
+      lens_everyday: '日常',
+      lens_zen: '禪宗',
+      lens_scholarly: '義理',
       sim_note: '說明：這個線上模擬器和 Mac 原生 App 使用相同的日期洗牌方式。同一個 App 版本裡，同一個日期不論在哪裡讀到的經文都一樣，而且每則經文每個週期剛好出現一次。這個模擬器同時讀兩部經（42 天）；App 也可以只讀金剛經（32 天）或只讀心經（10 天）。',
 
       preset_today: '今日偈頌',
@@ -405,7 +424,7 @@
       install_tag: '安裝方式',
       install_title: '三步驟直接開始使用。',
       install_step1_title: '1. 下載壓縮檔',
-      install_step1_desc: '從 GitHub Releases 下載 DailySutra.zip（最新版 v1.5.1）。',
+      install_step1_desc: '從 GitHub Releases 下載 DailySutra.zip（最新版 v1.6.0）。',
       install_step2_title: '2. 放進「應用程式」',
       install_step2_desc: '解壓縮後，把 DailySutra.app 拉到「應用程式」（/Applications）資料夾。',
       install_step3_title: '3. 點選單列圖示',
@@ -554,6 +573,15 @@
     document.getElementById('sim-full-text-toggle')?.addEventListener('click', () => {
       simFullTextOpen = !simFullTextOpen;
       renderSimulator();
+    });
+
+    // Commentary Perspective Lens Buttons
+    document.querySelectorAll('[data-lens-choice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        simLens = btn.getAttribute('data-lens-choice') || 'everyday';
+        localStorage.setItem('daily_sutra_lens', simLens);
+        renderSimulator();
+      });
     });
 
     // Simulator Presets

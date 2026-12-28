@@ -19,6 +19,7 @@ Built with SwiftUI + AppKit, Swift Package Manager. Native macOS, zero web depen
 
 ### Core & Contemplation
 - 🕉️ **42 Sutra Verses** — curated from the Diamond Sutra (32 chapters) and Heart Sutra (10 contemplations) in a single unified pool
+- 🪞 **3 Commentary Perspectives** — switch between **Everyday** (`日常`, grounded in Sheng Yen, Thich Nhat Hanh, and Beopjeong), **Zen** (`禪宗`, informed by Huineng, Gihwa, Dōgen, Hakuin, and Seungsahn), and **Scholarly** (`義理`, informed by Yinshun, Nakamura, Conze, Paul Harrison, and Madhyamaka) right beside `Full Classical Text` or in Settings
 - 📜 **Distilled Reading Card** — reading view focused on scripture, reflection and blessing, set in a regular-weight serif with Dynamic Type support
 - 🌐 **Bilingual**: English ↔ 繁體中文, instant 1-tap language switch in the header; header names the sutra (`Diamond Sutra` / `金剛經` vs `Heart Sutra` / `心經`), shows the calendar date when browsing past days or `Saved` / `收藏` for favorites, and displays canonical Chinese chapter titles (`品名`) beneath Diamond Sutra quotes in `中`
 - 🎨 **Reading Ambience (Warm Paper Tint)** — optional soft parchment / Xuan paper (宣紙) background tint for quiet morning contemplation
@@ -33,7 +34,7 @@ Built with SwiftUI + AppKit, Swift Package Manager. Native macOS, zero web depen
 - 🔍 **Search-free design** — intentional simplicity, no filtering or algorithms
 
 ### Customization & Settings
-- ⚙️ **Consolidated Settings Panel** — three clean groups (Reading & Appearance, Reminders & Startup, Window & Shortcuts) with standalone Quit action and inline login-item error reporting
+- ⚙️ **Consolidated Settings Panel** — three clean groups (Reading & Appearance with default Commentary Perspective, Reminders & Startup, Window & Shortcuts), standalone Quit action, inline login-item error reporting, and version/build display at the bottom
 - 📖 **Daily Sutra choice** — draw the daily verse from both sutras (default), Diamond only (32 verses) or Heart only (10 verses); switching can change today's verse
 - 📌 **Window Placement (Attached vs Draggable)** — toggle in Settings or the right-click menu between anchored directly beneath the menu bar status icon (centered with 2pt gap and screen edge margins, including safe top-right placement when hidden) or freely draggable across screens with coordinate memory; includes smooth 0.2s ease-out snapping animation, resize anchoring, and an instant "Snap to Menu Bar" reset button
 - 📜 **Warm Paper Tint** — toggleable soothing cream / charcoal amber undertone
@@ -189,4 +190,4 @@ For major changes, open an issue first.
 
 ---
 
-**Daily Sutra v1.5.1** | Made with 🙏 for contemplation and practice
+**Daily Sutra v1.6.0** | Made with 🙏 for contemplation and practice

@@ -48,7 +48,7 @@ This two-tier approach respects different use cases: the hurried morning reader 
 
 Daily Sutra was created by a practitioner interested in Buddhist wisdom and contemplative practice. The app is not affiliated with any Buddhist organization or lineage.
 
-The explanations, reflective meanings and blessings were drafted with AI assistance and then reviewed and edited by the author, as was much of the code. They are interpretations—not doctrinal claims, not the canonical sutra text, but a sincere effort to make the verses meaningful for contemporary English and Chinese readers.
+The explanations, reflective meanings and blessings — offered across three commentary perspectives (**Everyday**, **Zen**, and **Scholarly**, informed respectively by daily-life, Chan/Zen/Seon, and philological/Madhyamaka traditions) — were drafted with AI assistance and then reviewed and edited by the author, as was much of the code. They are original interpretations, not direct quotations or doctrinal claims, but a sincere effort to make the verses meaningful for contemporary English and Chinese readers.
 
 ## Technical Choices
 
@@ -111,7 +111,7 @@ Explanations, meanings, blessings, and app design: **MIT License** (AI-assisted 
 
 ---
 
-**Daily Sutra v1.5.1** | Made with 🙏 for contemplation
+**Daily Sutra v1.6.0** | Made with 🙏 for contemplation
 
 If you find this app useful, consider:
 - Sharing it with friends interested in Buddhist practice

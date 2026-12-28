@@ -707,22 +707,66 @@ button {
   overflow: hidden;
 }
 
-.full-text-toggle {
-  width: 100%;
+.drawer-action-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
+  gap: 8px;
+  padding: 6px 8px;
+  background-color: var(--color-sand);
+  flex-wrap: wrap;
+}
+
+.full-text-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--color-text-secondary);
-  background-color: var(--color-sand);
+  background-color: transparent;
   transition: background-color var(--transition-fast);
 }
 
 .full-text-toggle:hover {
   background-color: var(--color-sand-hover);
   color: var(--color-text-primary);
+}
+
+.sim-lens-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(20, 20, 19, 0.05);
+}
+
+[data-theme="dark"] .sim-lens-group {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+.sim-lens-btn {
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.sim-lens-btn:hover {
+  color: var(--color-text-primary);
+}
+
+.sim-lens-btn.active {
+  background-color: var(--color-card-bg);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.08);
 }
 
 .full-text-content {

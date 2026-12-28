@@ -162,6 +162,7 @@ def main():
             "blessingZh": prev.get("blessingZh", ""),
             "sourceEn": prev.get("sourceEn", ""),
             "sourceZh": prev.get("sourceZh", ""),
+            **({"perspectives": prev["perspectives"]} if "perspectives" in prev else {}),
         })
     # Heart Sutra is fully authored (Xuanzang canonical text, PD) — keep as-is.
     out.extend(existing_heart)
