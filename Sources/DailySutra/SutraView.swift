@@ -88,6 +88,20 @@ struct SutraView: View {
         return img
     }()
 
+    private static let appVersionLine: String = {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String
+        let build = info?["CFBundleVersion"] as? String
+        switch (version, build) {
+        case let (v?, b?) where !v.isEmpty && !b.isEmpty:
+            return "Daily Sutra v\(v) (\(b))"
+        case let (v?, _) where !v.isEmpty:
+            return "Daily Sutra v\(v)"
+        default:
+            return "Daily Sutra (dev)"
+        }
+    }()
+
     private var header: some View {
         HStack(spacing: 6) {
             if let icon = Self.cachedHeaderIcon {
@@ -735,6 +749,14 @@ struct SutraView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+
+                Text(Self.appVersionLine)
+                    .font(.system(size: 11))
+                    .monospacedDigit()
+                    .foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, 2)
+                    .textSelection(.enabled)
             }
             .padding(.horizontal, 2)
         }

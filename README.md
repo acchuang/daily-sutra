@@ -189,4 +189,4 @@ For major changes, open an issue first.
 
 ---
 
-**Daily Sutra v1.5.0** | Made with 🙏 for contemplation and practice
+**Daily Sutra v1.5.1** | Made with 🙏 for contemplation and practice
